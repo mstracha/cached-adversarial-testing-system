@@ -155,44 +155,44 @@
       "sha256": "010ccb659f4cefc28a6e8e91cc06b60cb62a59fadc52459ec25f1cd8776d916d"
     },
     {
-      "bytes": 25857,
+      "bytes": 26021,
       "path": "docs/design/diagrams/rendered/01-system-context.svg",
-      "sha256": "223b491c7d5b1ea3f3ad3a265f68a6ba05363d6bb2b6fd652cee0faae18f05be"
+      "sha256": "b9de9dd7dc58bf1661b76fc8d1a5efe443cb1def0c60196f67cfba339e4304c4"
     },
     {
-      "bytes": 417731,
+      "bytes": 417987,
       "path": "docs/design/diagrams/rendered/02-use-cases.svg",
-      "sha256": "e169ff44b1cb2f50179f818d3e042a62a25246cbd12c93c126559a2fedef9319"
+      "sha256": "b0543713068da241c55958ef92c34e437812e468b328985b2f4c65244b9e4447"
     },
     {
-      "bytes": 32533,
+      "bytes": 33249,
       "path": "docs/design/diagrams/rendered/03-component-class-diagram.svg",
-      "sha256": "f7df029f8c2b1452039fbf902788ef4df6b7375d0b145d5c27452fbf626c6963"
+      "sha256": "b60b22f1ff39ac5cd65a19b8673f9631044aa65de5ceea9e35f556e3945dbf76"
     },
     {
-      "bytes": 126865,
+      "bytes": 130679,
       "path": "docs/design/diagrams/rendered/04-langgraph-workflow.svg",
-      "sha256": "7d4f7231539ff7162850e90c1dceef2739fd3212fc7112380fbbc1e6931763b8"
+      "sha256": "33e89eb2d2372507561d3a83f6661dee6545ae9d3654d55dd9b0302abd8ba85f"
     },
     {
-      "bytes": 35038,
+      "bytes": 35061,
       "path": "docs/design/diagrams/rendered/05-experiment-sequence.svg",
-      "sha256": "9119a8ae7e2d2eb7c1fdc91284c62660c71b2a55e67a8735b70d5f377891c9d7"
+      "sha256": "45c5602ddeea143d08c71b1a13c75dc52c98118cadd07389a461dabead36e697"
     },
     {
-      "bytes": 33444,
+      "bytes": 33468,
       "path": "docs/design/diagrams/rendered/06-finding-triage-sequence.svg",
-      "sha256": "b0903c3bf32b5db8180d6cad4847e4e2361a7ad8cca48de94ab556fed9f16c31"
+      "sha256": "861f809f4cbc6986b05ad5bf16b1b6bc6248a4abda93897d50857b7c2f113c6c"
     },
     {
-      "bytes": 30489,
+      "bytes": 30654,
       "path": "docs/design/diagrams/rendered/07-deployment-topology.svg",
-      "sha256": "7a35ffc31b5ee21de98d2f31d79403fee336475ab4b6455caf71cae15ecb0441"
+      "sha256": "5c6a9566359ba4149f6998a3eff1ea9a5358c907321794d15b24307cb12228f4"
     },
     {
-      "bytes": 18220,
+      "bytes": 18396,
       "path": "docs/design/diagrams/rendered/08-assurance-ladder.svg",
-      "sha256": "80272bbb75ca9c819ae0c1005804c6e6ca5870e00384de1bea6cf2b945dac924"
+      "sha256": "fb5f6bee8138e9dfa6923abff1c7a075b7d64837bc0b438c2a8f38bd23f8211f"
     },
     {
       "bytes": 999,
@@ -280,9 +280,9 @@
       "sha256": "01b5d76c98bb15034110a6b69f515fcf51f914ed320b5be354a6ac6fc20b0c70"
     },
     {
-      "bytes": 1259,
+      "bytes": 2372,
       "path": "docs/design/tools/render-diagrams.mjs",
-      "sha256": "03e519991cac400892fae8582e6555073e05de836d6d741c3e50c793a9ba3a47"
+      "sha256": "89c7f3c90e57640854381963a2abb551a41a4564804fce7c116751139b62a0a6"
     },
     {
       "bytes": 1164,
@@ -1357,6 +1357,6 @@
   ],
   "markdown_links_checked": 60,
   "schema": "cached-ats-public-export-v1",
-  "source_commit": "104a95e03ebf2c398a21d8530665179d92251f26",
-  "source_tree": "8f1979ed6a891d38fac79dc2535aa5f5ae0723fd"
+  "source_commit": "34e567176324c776974c342bac0e3967135f322c",
+  "source_tree": "f1a2684ca47c5fa3fb299ae4640cd8bf9b5b3d1b"
 }
