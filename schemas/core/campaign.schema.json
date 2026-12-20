@@ -1,0 +1,85 @@
+{
+  "$defs": {
+    "budgets": {
+      "additionalProperties": false,
+      "description": "Positive finite ceilings. The integrated campaign model checks budgets with a positive integer rule and imposes no 64-bit ceiling, so no maximum is imposed here either.",
+      "properties": {
+        "max_artifact_bytes": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_cases": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_elapsed_ms": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_steps": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_cases",
+        "max_steps",
+        "max_elapsed_ms",
+        "max_artifact_bytes"
+      ],
+      "type": "object"
+    },
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "identifier": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "type": "string"
+    },
+    "uint64": {
+      "maximum": 18446744073709551615,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/campaign.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Campaign identity, target reference, case references, deterministic seed, budgets, and stop policy. Field names and bounds are the canonical values of the integrated ATS Core v1 campaign model.",
+  "properties": {
+    "budgets": {
+      "$ref": "#/$defs/budgets"
+    },
+    "campaign_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "case_digests": {
+      "items": {
+        "$ref": "#/$defs/digest"
+      },
+      "type": "array",
+      "uniqueItems": true
+    },
+    "max_case_failures": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seed": {
+      "$ref": "#/$defs/uint64"
+    },
+    "target_id": {
+      "$ref": "#/$defs/identifier"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "target_id",
+    "case_digests",
+    "seed",
+    "budgets",
+    "max_case_failures"
+  ],
+  "title": "ATS Core v1 campaign record",
+  "type": "object"
+}

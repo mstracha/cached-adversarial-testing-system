@@ -1,0 +1,298 @@
+{
+  "$defs": {
+    "caseOutcomeRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "case_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "disposition": {
+          "enum": [
+            "executed",
+            "skipped"
+          ]
+        },
+        "oracle_result": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/oracleResult"
+            }
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "violation",
+            "not_applicable",
+            "insufficient_evidence",
+            "oracle_error",
+            "target_error",
+            "not_evaluated"
+          ]
+        },
+        "reason": {
+          "$ref": "#/$defs/caseStopReason"
+        },
+        "usage": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_bytes": {
+              "$ref": "#/$defs/uint64"
+            },
+            "steps": {
+              "$ref": "#/$defs/uint64"
+            }
+          },
+          "required": [
+            "steps",
+            "artifact_bytes"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "case_digest",
+        "disposition",
+        "outcome",
+        "oracle_result",
+        "usage",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "caseStopReason": {
+      "enum": [
+        "none",
+        "validation_failure",
+        "target_failure",
+        "oracle_failure",
+        "evidence_unreliable",
+        "digest_conflict",
+        "unsafe_artifact_path",
+        "cancellation",
+        "operator_request",
+        "case_budget",
+        "step_budget",
+        "elapsed_budget",
+        "artifact_byte_budget",
+        "failure_budget",
+        "work_complete"
+      ]
+    },
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "identifier": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "type": "string"
+    },
+    "oracleResult": {
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "pass"
+              }
+            },
+            "required": [
+              "outcome"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "evidence_digests": {
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "evidence_digests"
+            ],
+            "type": "object"
+          }
+        }
+      ],
+      "properties": {
+        "case_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "evidence_digests": {
+          "items": {
+            "$ref": "#/$defs/digest"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "explanation": {
+          "maxLength": 512,
+          "type": "string"
+        },
+        "oracle_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "oracle_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "outcome": {
+          "enum": [
+            "pass",
+            "violation",
+            "not_applicable",
+            "insufficient_evidence",
+            "oracle_error"
+          ]
+        }
+      },
+      "required": [
+        "oracle_id",
+        "oracle_version",
+        "case_digest",
+        "outcome",
+        "evidence_digests",
+        "explanation"
+      ],
+      "type": "object"
+    },
+    "terminalStopReason": {
+      "enum": [
+        "validation_failure",
+        "target_failure",
+        "oracle_failure",
+        "evidence_unreliable",
+        "digest_conflict",
+        "unsafe_artifact_path",
+        "cancellation",
+        "operator_request",
+        "case_budget",
+        "step_budget",
+        "elapsed_budget",
+        "artifact_byte_budget",
+        "failure_budget",
+        "work_complete"
+      ]
+    },
+    "uint64": {
+      "maximum": 18446744073709551615,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/campaign-result.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Terminal disposition, counts, digests, replay identity, budget use, and explicit stop reason. Semantic identity excludes host paths, process identifiers, and wall-clock timestamps. The top-level stop reason must be an explicit terminal stop reason; the case-level reason may be none. Disposition/stop-reason compatibility, count and budget consistency, and the derived replay identity are enforced by the ATS Core validator because JSON Schema cannot express them.",
+  "properties": {
+    "adapter_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "artifact_bytes_used": {
+      "$ref": "#/$defs/uint64"
+    },
+    "campaign_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "campaign_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "case_outcomes": {
+      "items": {
+        "$ref": "#/$defs/caseOutcomeRecord"
+      },
+      "type": "array"
+    },
+    "cases_executed": {
+      "$ref": "#/$defs/uint64"
+    },
+    "cases_selected": {
+      "$ref": "#/$defs/uint64"
+    },
+    "cases_skipped": {
+      "$ref": "#/$defs/uint64"
+    },
+    "disposition": {
+      "enum": [
+        "completed",
+        "rejected",
+        "cancelled",
+        "budget_exhausted",
+        "infrastructure_failed"
+      ]
+    },
+    "elapsed_ms_used": {
+      "$ref": "#/$defs/uint64"
+    },
+    "events_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "evidence_root_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "failure_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "insufficient_evidence_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "not_applicable_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "oracle_error_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "pass_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "replay_identity": {
+      "$ref": "#/$defs/digest"
+    },
+    "selection_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "steps_used": {
+      "$ref": "#/$defs/uint64"
+    },
+    "stop_reason": {
+      "$ref": "#/$defs/terminalStopReason"
+    },
+    "target_error_count": {
+      "$ref": "#/$defs/uint64"
+    },
+    "violation_count": {
+      "$ref": "#/$defs/uint64"
+    }
+  },
+  "required": [
+    "campaign_id",
+    "disposition",
+    "stop_reason",
+    "campaign_digest",
+    "selection_digest",
+    "adapter_digest",
+    "events_digest",
+    "replay_identity",
+    "cases_selected",
+    "cases_executed",
+    "cases_skipped",
+    "pass_count",
+    "violation_count",
+    "not_applicable_count",
+    "insufficient_evidence_count",
+    "oracle_error_count",
+    "target_error_count",
+    "failure_count",
+    "steps_used",
+    "elapsed_ms_used",
+    "artifact_bytes_used",
+    "evidence_root_digest",
+    "case_outcomes"
+  ],
+  "title": "ATS Core v1 campaign result record",
+  "type": "object"
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/adversarial-testing-system/model/finding-critique.schema.json",
+  "title": "Finding Critique",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "critique_id", "finding_id", "evidence_digests", "verdict", "rationale", "missing_evidence_refs", "provenance"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "critique_id": {"$ref": "#/$defs/identifier"},
+    "finding_id": {"$ref": "#/$defs/identifier"},
+    "evidence_digests": {"type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/digest"}},
+    "verdict": {"enum": ["confirmed", "rejected", "ambiguous"]},
+    "rationale": {"type": "string", "minLength": 1, "maxLength": 2048},
+    "missing_evidence_refs": {"type": "array", "maxItems": 64, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+    "provenance": {"$ref": "#/$defs/identifier"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

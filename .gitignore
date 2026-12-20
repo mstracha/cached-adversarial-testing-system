@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+local/
+
+# Node documentation tooling
+node_modules/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Build, campaign, and scratch output
+build/
+dist/
+out/
+runs/
+artifacts/
+tmp/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

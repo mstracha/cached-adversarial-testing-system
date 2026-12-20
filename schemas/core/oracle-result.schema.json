@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/oracle-result.schema.json",
+  "title": "ATS Core v1 oracle result record",
+  "description": "Oracle identifier and version, case and evidence digests, one closed outcome, and a bounded explanation. A pass requires at least one retained evidence digest: missing evidence can never validate as a passing oracle result.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "oracle_id",
+    "oracle_version",
+    "case_digest",
+    "outcome",
+    "evidence_digests",
+    "explanation"
+  ],
+  "properties": {
+    "oracle_id": { "$ref": "#/$defs/identifier" },
+    "oracle_version": { "$ref": "#/$defs/identifier" },
+    "case_digest": { "$ref": "#/$defs/digest" },
+    "outcome": {
+      "enum": [
+        "pass",
+        "violation",
+        "not_applicable",
+        "insufficient_evidence",
+        "oracle_error"
+      ]
+    },
+    "evidence_digests": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/digest" }
+    },
+    "explanation": {
+      "type": "string",
+      "maxLength": 512
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "type": "object",
+        "required": ["outcome"],
+        "properties": { "outcome": { "const": "pass" } }
+      },
+      "then": {
+        "type": "object",
+        "required": ["evidence_digests"],
+        "properties": {
+          "evidence_digests": { "type": "array", "minItems": 1 }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

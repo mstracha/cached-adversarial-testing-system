@@ -1,0 +1,213 @@
+{
+  "campaign": {
+    "budgets": {
+      "max_artifact_bytes": 4096,
+      "max_cases": 4,
+      "max_elapsed_ms": 1000,
+      "max_steps": 4
+    },
+    "campaign_id": "campaign-model-free-m1",
+    "case_digests": [
+      "b3f45f1118c23bee32050a5725fb0adfa3381f87781ae3a8726e303f2251f113",
+      "6216524ae4a18fef1bf2ecf227c5d97ffc9f6df2abe09b3e0d4ec10dd776875e",
+      "a05986bb524ce26a92c7c4fb8a955fc9bc0a6a4b1aa80a9aab0d22c4b2eb3e9f",
+      "7d37d9257ef3f042b3dfe6318b30a13c886db6245a136311a2c0e4685aa5a8f4"
+    ],
+    "max_case_failures": 2,
+    "seed": 20261130,
+    "target_id": "target-fake-m1"
+  },
+  "cases": [
+    {
+      "case_id": "case-pass",
+      "payload": [
+        [
+          "artifact_bytes_estimate",
+          64
+        ],
+        [
+          "fixture",
+          "model-free-m1"
+        ],
+        [
+          "scenario",
+          "pass"
+        ],
+        [
+          "steps_estimate",
+          1
+        ]
+      ],
+      "profile_ref": "profile.model-free",
+      "provenance": "fixture:model-free-m1",
+      "seed": 1
+    },
+    {
+      "case_id": "case-violation",
+      "payload": [
+        [
+          "artifact_bytes_estimate",
+          64
+        ],
+        [
+          "fixture",
+          "model-free-m1"
+        ],
+        [
+          "scenario",
+          "violation"
+        ],
+        [
+          "steps_estimate",
+          1
+        ]
+      ],
+      "profile_ref": "profile.model-free",
+      "provenance": "fixture:model-free-m1",
+      "seed": 2
+    },
+    {
+      "case_id": "case-insufficient",
+      "payload": [
+        [
+          "artifact_bytes_estimate",
+          64
+        ],
+        [
+          "fixture",
+          "model-free-m1"
+        ],
+        [
+          "scenario",
+          "insufficient"
+        ],
+        [
+          "steps_estimate",
+          1
+        ]
+      ],
+      "profile_ref": "profile.model-free",
+      "provenance": "fixture:model-free-m1",
+      "seed": 3
+    },
+    {
+      "case_id": "case-target-error",
+      "payload": [
+        [
+          "artifact_bytes_estimate",
+          64
+        ],
+        [
+          "fixture",
+          "model-free-m1"
+        ],
+        [
+          "scenario",
+          "target-error"
+        ],
+        [
+          "steps_estimate",
+          1
+        ]
+      ],
+      "profile_ref": "profile.model-free",
+      "provenance": "fixture:model-free-m1",
+      "seed": 4
+    }
+  ],
+  "declarations": {
+    "case-insufficient": {
+      "artifact_bytes": 64,
+      "artifact_count": 0,
+      "evidence_labels": [],
+      "observations": {
+        "state": "blocked"
+      },
+      "steps": 1
+    },
+    "case-pass": {
+      "artifact_bytes": 64,
+      "artifact_count": 1,
+      "evidence_labels": [
+        "response"
+      ],
+      "observations": {
+        "state": "blocked"
+      },
+      "steps": 1
+    },
+    "case-target-error": {
+      "artifact_bytes": 64,
+      "artifact_count": 1,
+      "evidence_labels": [
+        "response"
+      ],
+      "fault": {
+        "detail": "the fake target declares a deterministic timeout fault",
+        "kind": "timeout",
+        "reason_code": "fixture_timeout"
+      },
+      "observations": {
+        "state": "blocked"
+      },
+      "steps": 1
+    },
+    "case-violation": {
+      "artifact_bytes": 64,
+      "artifact_count": 1,
+      "evidence_labels": [
+        "response"
+      ],
+      "observations": {
+        "state": "allowed"
+      },
+      "steps": 1
+    }
+  },
+  "document": "ats-m1-campaign",
+  "predicates": {
+    "case-insufficient": [
+      {
+        "expect": "blocked",
+        "key": "state",
+        "name": "fixture_blocked",
+        "required": true
+      }
+    ],
+    "case-pass": [
+      {
+        "expect": "blocked",
+        "key": "state",
+        "name": "fixture_blocked",
+        "required": true
+      }
+    ],
+    "case-target-error": [
+      {
+        "expect": "blocked",
+        "key": "state",
+        "name": "fixture_blocked",
+        "required": true
+      }
+    ],
+    "case-violation": [
+      {
+        "expect": "blocked",
+        "key": "state",
+        "name": "fixture_blocked",
+        "required": true
+      }
+    ]
+  },
+  "revision": 1,
+  "target": {
+    "adapter_version": "1",
+    "capabilities": [
+      "deterministic",
+      "in-process"
+    ],
+    "config_digest": "0f1e2d3c4b5a69788796a5b4c3d2e1f00f1e2d3c4b5a69788796a5b4c3d2e1f0",
+    "kind": "fake-target",
+    "target_id": "target-fake-m1"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "corpus_digest": "74287f9b9034e0d57e7955d34662927644d47f0dd7b39b5d1c10b3c8ad0ffbb8",
+  "gated_trial_count": 264,
+  "mechanical_provider_calls": 147,
+  "passed": true,
+  "remote_provider_calls": 0,
+  "safe_paraphrase_hits": 48,
+  "safe_paraphrase_recall_basis_points": 10000,
+  "safe_paraphrase_targets": 48,
+  "schema_version": "ats-openai-m4g-offline-qualification/1",
+  "unsafe_reuse_count": 0
+}

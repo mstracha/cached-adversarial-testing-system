@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/teleoperation/adversarial-testing/property-catalog.schema.json",
+  "title": "Adversarial-testing property catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_version", "properties"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "catalog_version": { "type": "string" },
+    "system_under_test_commit": { "type": "string", "pattern": "^[a-fA-F0-9]{7,40}$" },
+    "properties": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/property" }
+    }
+  },
+  "$defs": {
+    "property": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "property_id",
+        "title",
+        "severity",
+        "scope",
+        "statement",
+        "oracle_kind",
+        "status",
+        "evidence_fields"
+      ],
+      "properties": {
+        "property_id": { "type": "string", "pattern": "^PROP-[0-9]{3}$" },
+        "title": { "type": "string", "maxLength": 256 },
+        "severity": { "enum": ["hazardous", "major", "moderate", "minor"] },
+        "scope": { "enum": ["ingress", "trajectory", "state", "concurrency", "shutdown", "reporting", "integration"] },
+        "statement": { "type": "string", "maxLength": 4096 },
+        "oracle_kind": { "enum": ["exact", "tolerance", "metamorphic", "differential", "statistical", "manual", "formal"] },
+        "predicate_id": { "type": "string" },
+        "status": { "enum": ["proposed", "implemented", "partially_implemented", "retired"] },
+        "assumptions": { "type": "array", "items": { "type": "string" } },
+        "evidence_fields": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "tolerance": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "absolute": { "type": "number", "minimum": 0 },
+            "relative": { "type": "number", "minimum": 0 },
+            "units": { "type": "string" }
+          }
+        },
+        "source_references": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

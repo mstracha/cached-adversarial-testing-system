@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "invocation_id": "fake:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "provider_profile": "fake-local",
+  "model_identity": "fake-model",
+  "model_configuration_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "program_version": "proposal-v1",
+  "input_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "output_schema": "scenario-proposal-v1",
+  "seed": 7,
+  "security_scope": "local-only",
+  "requested_cache_policy": "disabled",
+  "input_tokens": 64,
+  "output_tokens": 32,
+  "latency_ms": 1,
+  "status": "completed",
+  "output_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "error_code": null
+}

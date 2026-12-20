@@ -1,0 +1,28 @@
+flowchart LR
+    Human["Human safety reviewer"]
+    Docs["Design record and property catalog"]
+    Source["Pinned C++ source and tests"]
+    Lab["Intelligent adversarial-testing laboratory"]
+    SUT["Teleoperation Command Interpolator"]
+    Local["Local Ollama models"]
+    Frontier["Optional frontier-model reviewer"]
+    Artifacts["Immutable experiment artifacts"]
+    Report["HTML / PDF assurance report"]
+
+    Docs --> Lab
+    Source --> Lab
+    Local <--> Lab
+    Frontier <--> Lab
+    Lab -->|"Versioned scenarios"| SUT
+    SUT -->|"Telemetry and outcomes"| Lab
+    Lab --> Artifacts
+    Artifacts --> Report
+    Report --> Human
+    Human -->|"Decisions and priorities"| Lab
+
+    classDef external fill:#eef3f7,stroke:#536270,color:#17212b
+    classDef core fill:#dfeef8,stroke:#345b78,color:#173f5b,stroke-width:2px
+    classDef evidence fill:#e7f3ec,stroke:#2f6f56,color:#1f4d3b
+    class Human,Docs,Source,Local,Frontier external
+    class Lab,SUT core
+    class Artifacts,Report evidence

@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "critique_id": "critique-001",
+  "finding_id": "finding-001",
+  "evidence_digests": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+  "verdict": "ambiguous",
+  "rationale": "The retained evidence does not establish the claimed causal boundary.",
+  "missing_evidence_refs": ["ordered-replay"],
+  "provenance": "fake-provider"
+}

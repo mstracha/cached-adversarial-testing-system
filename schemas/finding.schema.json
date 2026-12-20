@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/teleoperation/adversarial-testing/finding.schema.json",
+  "title": "Adversarial-testing finding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "finding_id",
+    "campaign_id",
+    "system_under_test_commit",
+    "property_id",
+    "status",
+    "severity",
+    "scenario_hash",
+    "reproduction",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "finding_id": { "type": "string", "pattern": "^FIND-[A-Za-z0-9._-]+$" },
+    "campaign_id": { "type": "string" },
+    "system_under_test_commit": { "type": "string", "pattern": "^[a-fA-F0-9]{7,40}$" },
+    "property_id": { "type": "string", "pattern": "^PROP-[0-9]{3}$" },
+    "status": { "enum": ["candidate", "confirmed", "rejected", "duplicate", "specification_ambiguity", "fixed", "deferred"] },
+    "severity": { "enum": ["hazardous", "major", "moderate", "minor"] },
+    "title": { "type": "string" },
+    "expected_behavior": { "type": "string" },
+    "actual_behavior": { "type": "string" },
+    "scenario_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "original_scenario_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+    "fingerprint": { "type": "string" },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attempts", "successes", "command"],
+      "properties": {
+        "attempts": { "type": "integer", "minimum": 1 },
+        "successes": { "type": "integer", "minimum": 0 },
+        "command": { "type": "string" },
+        "platforms": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact", "sha256", "description"],
+        "properties": {
+          "artifact": { "type": "string" },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "critic_assessment": { "type": "string" },
+    "human_decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decision": { "enum": ["accept", "reject", "defer", "redefine_property"] },
+        "rationale": { "type": "string" },
+        "decided_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "regression_test_id": { "type": "string" },
+    "proposed_improvements": { "type": "array", "items": { "type": "string" } }
+  }
+}

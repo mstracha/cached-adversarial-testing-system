@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant O as LangGraph orchestrator
+    participant D as Scenario designer
+    participant E as Deterministic expander
+    participant C as ScenarioRunner CLI
+    participant V as VirtualTimeHarness
+    participant Q as Oracle engine
+    participant F as Finding repository
+
+    O->>D: Property, evidence slice, prior coverage, budget
+    D-->>O: Typed scenario-family proposal
+    O->>E: Family, seed range, boundary policy
+    E-->>O: Versioned scenario files and hashes
+    loop Parallel scenario batch
+        O->>C: Run scenario in isolated directory
+        C->>V: VirtualTimeScenario
+        V-->>C: Run result and telemetry
+        C-->>O: Immutable artifact manifest
+        O->>Q: Run artifacts and property catalog
+        Q-->>O: Predicate results and evidence references
+    end
+    O->>F: Candidates, fingerprints and provenance
+    F-->>O: New findings and duplicate groups

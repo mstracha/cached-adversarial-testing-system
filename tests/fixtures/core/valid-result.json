@@ -1,0 +1,75 @@
+{
+  "adapter_digest": "2bdd9868c5842dea012d56a94732bc829e39ac0b3e6de48b96f4c57a3c633f24",
+  "artifact_bytes_used": 1024,
+  "campaign_digest": "ae95c44ee01c748a70fa20136ba0e6d4afda449c4ffec94bb7a551d5e78e259e",
+  "campaign_id": "camp-001",
+  "case_outcomes": [
+    {
+      "case_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "disposition": "executed",
+      "oracle_result": {
+        "case_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+        "evidence_digests": [
+          "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+        ],
+        "explanation": "fixture evidence retained",
+        "oracle_id": "fixture-oracle",
+        "oracle_version": "1",
+        "outcome": "pass"
+      },
+      "outcome": "pass",
+      "reason": "none",
+      "usage": {
+        "artifact_bytes": 1024,
+        "steps": 2
+      }
+    },
+    {
+      "case_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "disposition": "executed",
+      "oracle_result": {
+        "case_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+        "evidence_digests": [],
+        "explanation": "no evidence retained",
+        "oracle_id": "fixture-oracle",
+        "oracle_version": "1",
+        "outcome": "insufficient_evidence"
+      },
+      "outcome": "insufficient_evidence",
+      "reason": "none",
+      "usage": {
+        "artifact_bytes": 0,
+        "steps": 1
+      }
+    },
+    {
+      "case_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "disposition": "skipped",
+      "oracle_result": null,
+      "outcome": "not_evaluated",
+      "reason": "case_budget",
+      "usage": {
+        "artifact_bytes": 0,
+        "steps": 0
+      }
+    }
+  ],
+  "cases_executed": 2,
+  "cases_selected": 3,
+  "cases_skipped": 1,
+  "disposition": "completed",
+  "elapsed_ms_used": 1500,
+  "events_digest": "cd3268374cb4129ed8685fb2e47b5efd1ad92ce2e4ed58b07d10d492716d7fd8",
+  "evidence_root_digest": "899ab8a64b5171c87e964a5ecb2a7bfea254f338950e5646c97ad9e111e22d7c",
+  "failure_count": 1,
+  "insufficient_evidence_count": 1,
+  "not_applicable_count": 0,
+  "oracle_error_count": 0,
+  "pass_count": 1,
+  "replay_identity": "11223c5e22449a0d3602b5caf3e51c543a4aad7586b48d30c7539d5e9099e783",
+  "selection_digest": "793773bd498ce5ce8e7936d9e04d089fabffab2b70ffaa91168174a7ba158b91",
+  "steps_used": 3,
+  "stop_reason": "work_complete",
+  "target_error_count": 0,
+  "violation_count": 0
+}

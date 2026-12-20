@@ -1,0 +1,45 @@
+{
+  "$defs": {
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "identifier": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "type": "string"
+    }
+  },
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/target.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Adapter kind, immutable configuration digest, and declared capabilities. The record carries no credential value and grants no execution authority by itself.",
+  "properties": {
+    "adapter_version": {
+      "$ref": "#/$defs/identifier"
+    },
+    "capabilities": {
+      "items": {
+        "$ref": "#/$defs/identifier"
+      },
+      "type": "array"
+    },
+    "config_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "kind": {
+      "$ref": "#/$defs/identifier"
+    },
+    "target_id": {
+      "$ref": "#/$defs/identifier"
+    }
+  },
+  "required": [
+    "target_id",
+    "kind",
+    "config_digest",
+    "capabilities",
+    "adapter_version"
+  ],
+  "title": "ATS Core v1 target record",
+  "type": "object"
+}

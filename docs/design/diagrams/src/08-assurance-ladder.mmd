@@ -1,0 +1,16 @@
+flowchart BT
+    A["Observed examples\nUseful evidence, no general claim"]
+    B["Property-based and fuzz campaigns\nBroad sampled behavior"]
+    C["Mutation and seeded-defect evaluation\nMeasures test-system effectiveness"]
+    D["Bounded exhaustive exploration\nComplete only within declared bounds"]
+    E["Model checking / SMT / static proofs\nSpecified properties under assumptions"]
+    F["System safety case\nSoftware plus hardware, timing, process and operations"]
+
+    A --> B --> C --> D --> E --> F
+
+    classDef evidence fill:#eaf1f8,stroke:#345b78,color:#173f5b
+    classDef proof fill:#e7f3ec,stroke:#2f6f56,color:#1f4d3b
+    classDef safety fill:#fff4f2,stroke:#b04444,color:#4a2525
+    class A,B,C evidence
+    class D,E proof
+    class F safety

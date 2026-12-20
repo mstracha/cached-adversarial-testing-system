@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "split": "train",
+  "cases": [
+    {
+      "case_id": "train-ordering",
+      "mechanism_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "seeded_defect_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "proposal_digest": "2111111111111111111111111111111111111111111111111111111111111111",
+      "proposal_label": "useful",
+      "critique_verdict": "confirmed",
+      "evidence_digests": ["3111111111111111111111111111111111111111111111111111111111111111"],
+      "human_review_expected": false,
+      "provenance_digest": "4111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "case_id": "train-redundant",
+      "mechanism_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "seeded_defect_digest": "1222222222222222222222222222222222222222222222222222222222222222",
+      "proposal_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "proposal_label": "non_useful",
+      "critique_verdict": "rejected",
+      "evidence_digests": [],
+      "human_review_expected": false,
+      "provenance_digest": "4222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ]
+}

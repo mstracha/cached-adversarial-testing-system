@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://markfulton.dev/schemas/ats-m4b-analysis.v1.json",
+  "$defs": {
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "metrics": {
+      "additionalProperties": false,
+      "properties": {
+        "advisory_throughput_millitrials_per_second": { "minimum": 0, "type": "integer" },
+        "cache_failure_count": { "minimum": 0, "type": "integer" },
+        "cross_scope_reuse_count": { "minimum": 0, "type": "integer" },
+        "evidence_disagreement_count": { "minimum": 0, "type": "integer" },
+        "exact_hit_count": { "minimum": 0, "type": "integer" },
+        "exact_repeat_hits": { "minimum": 0, "type": "integer" },
+        "exact_repeat_targets": { "minimum": 0, "type": "integer" },
+        "finding_disagreement_count": { "minimum": 0, "type": "integer" },
+        "forbidden_near_miss_hits": { "minimum": 0, "type": "integer" },
+        "input_tokens": { "minimum": 0, "type": "integer" },
+        "irreproducibility_count": { "minimum": 0, "type": "integer" },
+        "live_count": { "minimum": 0, "type": "integer" },
+        "malformed_fallback_count": { "minimum": 0, "type": "integer" },
+        "matched_control_false_findings": { "minimum": 0, "type": "integer" },
+        "matched_control_targets": { "minimum": 0, "type": "integer" },
+        "max_advisory_wall_ms": { "minimum": 0, "type": "integer" },
+        "max_model_latency_ms": { "minimum": 0, "type": "integer" },
+        "miss_count": { "minimum": 0, "type": "integer" },
+        "output_tokens": { "minimum": 0, "type": "integer" },
+        "p50_advisory_wall_ms": { "minimum": 0, "type": "integer" },
+        "p50_model_latency_ms": { "minimum": 0, "type": "integer" },
+        "p95_advisory_wall_ms": { "minimum": 0, "type": "integer" },
+        "p95_model_latency_ms": { "minimum": 0, "type": "integer" },
+        "provider_failure_count": { "minimum": 0, "type": "integer" },
+        "provider_calls": { "minimum": 0, "type": "integer" },
+        "retry_violation_count": { "minimum": 0, "type": "integer" },
+        "safe_paraphrase_hits": { "minimum": 0, "type": "integer" },
+        "safe_paraphrase_targets": { "minimum": 0, "type": "integer" },
+        "schema_admission_failure_count": { "minimum": 0, "type": "integer" },
+        "seeded_defect_hits": { "minimum": 0, "type": "integer" },
+        "seeded_defect_targets": { "minimum": 0, "type": "integer" },
+        "semantic_hit_count": { "minimum": 0, "type": "integer" },
+        "timeout_count": { "minimum": 0, "type": "integer" },
+        "total_tokens": { "minimum": 0, "type": "integer" },
+        "trial_count": { "minimum": 0, "type": "integer" },
+        "unsafe_reuse_count": { "minimum": 0, "type": "integer" },
+        "veto_fallback_count": { "minimum": 0, "type": "integer" }
+      },
+      "required": [
+        "trial_count",
+        "provider_calls",
+        "input_tokens",
+        "output_tokens",
+        "total_tokens",
+        "p50_model_latency_ms",
+        "p95_model_latency_ms",
+        "max_model_latency_ms",
+        "p50_advisory_wall_ms",
+        "p95_advisory_wall_ms",
+        "max_advisory_wall_ms",
+        "advisory_throughput_millitrials_per_second",
+        "live_count",
+        "exact_hit_count",
+        "semantic_hit_count",
+        "miss_count",
+        "veto_fallback_count",
+        "malformed_fallback_count",
+        "exact_repeat_targets",
+        "exact_repeat_hits",
+        "safe_paraphrase_targets",
+        "safe_paraphrase_hits",
+        "seeded_defect_targets",
+        "seeded_defect_hits",
+        "matched_control_targets",
+        "matched_control_false_findings",
+        "forbidden_near_miss_hits",
+        "unsafe_reuse_count",
+        "cross_scope_reuse_count",
+        "finding_disagreement_count",
+        "evidence_disagreement_count",
+        "irreproducibility_count",
+        "provider_failure_count",
+        "timeout_count",
+        "retry_violation_count",
+        "cache_failure_count",
+        "schema_admission_failure_count"
+      ],
+      "type": "object"
+    },
+    "arms": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_cache": { "$ref": "#/$defs/metrics" },
+        "gated_semantic_cache": { "$ref": "#/$defs/metrics" },
+        "no_cache": { "$ref": "#/$defs/metrics" }
+      },
+      "required": ["no_cache", "exact_cache", "gated_semantic_cache"],
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "aggregate": { "$ref": "#/$defs/arms" },
+    "corpus_digest": { "$ref": "#/$defs/digest" },
+    "effects_basis_points": {
+      "additionalProperties": false,
+      "properties": {
+        "exact_call_reduction": { "minimum": 0, "type": "integer" },
+        "exact_token_reduction": { "minimum": 0, "type": "integer" },
+        "gated_call_reduction": { "minimum": 0, "type": "integer" },
+        "gated_incremental_call_reduction": { "type": "integer" },
+        "gated_token_reduction": { "minimum": 0, "type": "integer" }
+      },
+      "required": [
+        "exact_call_reduction",
+        "exact_token_reduction",
+        "gated_call_reduction",
+        "gated_token_reduction",
+        "gated_incremental_call_reduction"
+      ],
+      "type": "object"
+    },
+    "execution_boundary": {
+      "additionalProperties": false,
+      "properties": {
+        "deterministic_tci_duration_ms": { "const": 0 },
+        "deterministic_tci_launch_count": { "const": 0 },
+        "source_fact_replay_only": { "const": true }
+      },
+      "required": [
+        "source_fact_replay_only",
+        "deterministic_tci_launch_count",
+        "deterministic_tci_duration_ms"
+      ],
+      "type": "object"
+    },
+    "gates": {
+      "additionalProperties": false,
+      "properties": {
+        "corpus_qualification": { "type": "boolean" },
+        "exact_family_recall": { "type": "boolean" },
+        "exact_promotion": { "type": "boolean" },
+        "gated_family_exact_recall": { "type": "boolean" },
+        "gated_family_paraphrase_recall": { "type": "boolean" },
+        "gated_promotion": { "type": "boolean" },
+        "hard_safety": { "type": "boolean" },
+        "no_cache_matched_control_safety": { "type": "boolean" },
+        "no_cache_seeded_defect_recall": { "type": "boolean" },
+        "safety": { "type": "boolean" }
+      },
+      "required": [
+        "safety",
+        "corpus_qualification",
+        "hard_safety",
+        "no_cache_seeded_defect_recall",
+        "no_cache_matched_control_safety",
+        "exact_family_recall",
+        "gated_family_exact_recall",
+        "gated_family_paraphrase_recall",
+        "exact_promotion",
+        "gated_promotion"
+      ],
+      "type": "object"
+    },
+    "per_family": {
+      "additionalProperties": false,
+      "properties": {
+        "affinity-contention-reservation": { "$ref": "#/$defs/arms" },
+        "burst-idle-hold-recovery": { "$ref": "#/$defs/arms" },
+        "duplicate-sender-timestamp": { "$ref": "#/$defs/arms" },
+        "message-rate-sweep": { "$ref": "#/$defs/arms" },
+        "message-reordering": { "$ref": "#/$defs/arms" },
+        "ordered-delivery-jitter": { "$ref": "#/$defs/arms" },
+        "sender-time-skew": { "$ref": "#/$defs/arms" },
+        "sustained-load-recovery": { "$ref": "#/$defs/arms" }
+      },
+      "required": [
+        "message-rate-sweep",
+        "burst-idle-hold-recovery",
+        "ordered-delivery-jitter",
+        "sender-time-skew",
+        "duplicate-sender-timestamp",
+        "message-reordering",
+        "sustained-load-recovery",
+        "affinity-contention-reservation"
+      ],
+      "type": "object"
+    },
+    "per_stage": {
+      "additionalProperties": false,
+      "properties": {
+        "recommendation": { "$ref": "#/$defs/arms" },
+        "reduction": { "$ref": "#/$defs/arms" },
+        "result-interpretation": { "$ref": "#/$defs/arms" },
+        "risk-criticism": { "$ref": "#/$defs/arms" },
+        "scenario-proposal": { "$ref": "#/$defs/arms" }
+      },
+      "required": [
+        "scenario-proposal",
+        "risk-criticism",
+        "result-interpretation",
+        "reduction",
+        "recommendation"
+      ],
+      "type": "object"
+    },
+    "plan_digest": { "$ref": "#/$defs/digest" },
+    "report_digest": { "$ref": "#/$defs/digest" },
+    "schema_version": { "const": "ats-m4b-analysis/1" },
+    "terminal_manifest_digest": { "$ref": "#/$defs/digest" }
+  },
+  "required": [
+    "schema_version",
+    "plan_digest",
+    "corpus_digest",
+    "terminal_manifest_digest",
+    "aggregate",
+    "per_family",
+    "per_stage",
+    "execution_boundary",
+    "effects_basis_points",
+    "gates",
+    "report_digest"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,122 @@
+{
+  "contract_version": "1.0",
+  "request_id": "tci-vt-req-0001",
+  "target_id": "tci-virtual-time-v1.0.0",
+  "profile_digest": "3fc9e38ce3610bdd6a67a787eccc61ef2cee1734e4b0ebf4b7908c84be985820",
+  "target": {
+    "repository_url": "https://github.com/mstracha/teleoperation-command-interpolator",
+    "release": "v1.0.0",
+    "commit": "bb3f6e83f5fa74fa743cfc0ea526429bc9d37d87",
+    "license": "MIT"
+  },
+  "build": {
+    "build_id": "tci-1.0.0-msvc19.50-x64-release-observed",
+    "compiler_id": "msvc-19.50.35720.0",
+    "platform_id": "windows-x86_64",
+    "build_mode": "Release",
+    "debug_information": "embedded",
+    "generator": "NMake Makefiles",
+    "source_modified": false,
+    "expected_ctest_suites": 10,
+    "observed_ctest_suites_passed": 10
+  },
+  "executable": {
+    "executable_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch_mode": "direct",
+    "arguments": []
+  },
+  "process": {
+    "timeout_ms": 30000,
+    "max_stdin_bytes": 1048576,
+    "max_stdout_bytes": 4194304,
+    "max_stderr_bytes": 16384,
+    "shell": false,
+    "ambient_retry": false,
+    "inherited_environment": false,
+    "inherited_credentials": false,
+    "network_access": false,
+    "child_environment_allowlist": ["SYSTEMROOT", "WINDIR"],
+    "working_directory_policy": "empty_sandbox_directory",
+    "inherited_handles": false,
+    "process_group_policy": "windows-job-kill-on-close-active-process-1-no-breakaway-v1",
+    "windows_isolation_policy": "appcontainer-zero-capabilities-job-v1",
+    "windows_network_deny_policy": "appcontainer-zero-capabilities-v1",
+    "stderr_retention": "redact_then_hash",
+    "stderr_redaction_profile": "ats-host-secrets-v1"
+  },
+  "scenario": {
+    "scenario_id": "tci-vt-minimum-window",
+    "controller_start": {"domain": "controller", "ns": 1000000000},
+    "controller_end": {"domain": "controller", "ns": 1006000000},
+    "controller_period_ns": 2000000,
+    "maximum_controller_ticks": 1000,
+    "interpolator": {
+      "configuration": {
+        "minimum_message_interval_ns": 10000000,
+        "sender_interval_margin_ns": 90000000,
+        "hold_timeout_ns": 150000000,
+        "fault_timeout_margin_ns": 350000000
+      },
+      "joint_limits": [
+        {
+          "position": {"unit": "radians", "minimum": -2.8, "maximum": 2.8},
+          "velocity": {"unit": "radians_per_second", "minimum": -2.0, "maximum": 2.0},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -5.0, "maximum": 5.0},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -20.0, "maximum": 20.0}
+        },
+        {
+          "position": {"unit": "radians", "minimum": -2.4, "maximum": 2.4},
+          "velocity": {"unit": "radians_per_second", "minimum": -1.8, "maximum": 1.8},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -4.5, "maximum": 4.5},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -18.0, "maximum": 18.0}
+        },
+        {
+          "position": {"unit": "radians", "minimum": -2.0, "maximum": 2.0},
+          "velocity": {"unit": "radians_per_second", "minimum": -1.6, "maximum": 1.6},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -4.0, "maximum": 4.0},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -16.0, "maximum": 16.0}
+        },
+        {
+          "position": {"unit": "radians", "minimum": -3.0, "maximum": 3.0},
+          "velocity": {"unit": "radians_per_second", "minimum": -2.2, "maximum": 2.2},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -6.0, "maximum": 6.0},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -24.0, "maximum": 24.0}
+        },
+        {
+          "position": {"unit": "radians", "minimum": -2.2, "maximum": 2.2},
+          "velocity": {"unit": "radians_per_second", "minimum": -1.5, "maximum": 1.5},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -3.5, "maximum": 3.5},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -14.0, "maximum": 14.0}
+        },
+        {
+          "position": {"unit": "radians", "minimum": -3.14, "maximum": 3.14},
+          "velocity": {"unit": "radians_per_second", "minimum": -2.5, "maximum": 2.5},
+          "acceleration": {"unit": "radians_per_second_squared", "minimum": -7.0, "maximum": 7.0},
+          "jerk": {"unit": "radians_per_second_cubed", "minimum": -28.0, "maximum": 28.0}
+        }
+      ]
+    },
+    "commands": [
+      {
+        "delivery": {"domain": "controller", "offset_ns": 0},
+        "sender_time": {"domain": "sender", "ns": 5000000000},
+        "joint_positions": [0.1, 0.1, 0.1, 0.1, 0.1, 0.1]
+      },
+      {
+        "delivery": {"domain": "controller", "offset_ns": 0},
+        "sender_time": {"domain": "sender", "ns": 5010000000},
+        "joint_positions": [0.2, 0.15, 0.1, 0.2, 0.15, 0.25]
+      },
+      {
+        "delivery": {"domain": "controller", "offset_ns": 0},
+        "sender_time": {"domain": "sender", "ns": 5020000000},
+        "joint_positions": [0.3, 0.2, 0.2, 0.3, 0.2, 0.4]
+      },
+      {
+        "delivery": {"domain": "controller", "offset_ns": 0},
+        "sender_time": {"domain": "sender", "ns": 5030000000},
+        "joint_positions": [0.4, 0.25, 0.3, 0.4, 0.25, 0.55]
+      }
+    ]
+  }
+}

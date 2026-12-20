@@ -1,0 +1,223 @@
+{
+  "contract_version": "1.0",
+  "process_disposition": "exited",
+  "identity_status": "request_bound",
+  "identity": {
+    "request_id": "tci-vt-req-0002",
+    "request_digest": "d3f826a2d709d5b8a9abec733e1cd8579e0d1ae7e42f7db87b0b39643699bd49",
+    "target_id": "tci-virtual-time-v1.0.1-candidate",
+    "profile_digest": "2cd390ef2564586aeceb88221333a79bcc138053738e236e7c946eec989b7e7b",
+    "target_commit": "f1b804f43ee8ba5d0a1b9cee15ec3fa6e6b444d1",
+    "build_id": "tci-1.0.1-candidate-msvc19.50-x64-release-observed",
+    "executable_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "process": {
+    "started": true,
+    "termination": "normal_exit",
+    "exit_code": 0,
+    "stdout": {
+      "digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_count": 4096,
+      "complete": true,
+      "parsed": true
+    },
+    "stderr": {
+      "redaction_profile": "ats-host-secrets-v1",
+      "redacted_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "redacted_byte_count": 0,
+      "source_truncated": false,
+      "retention_truncated": false
+    },
+    "isolation": {
+      "policy": "appcontainer-zero-capabilities-job-v1",
+      "network_policy": "appcontainer-zero-capabilities-v1",
+      "status": "established",
+      "appcontainer_sid_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "capability_count": 0,
+      "job_kill_on_close": true,
+      "active_process_limit": 1,
+      "breakaway_denied": true,
+      "child_assigned_before_resume": true
+    }
+  },
+  "evidence_completeness": "complete",
+  "run": {
+    "outcome": "completed",
+    "final_state": "running",
+    "fault_reason": "none",
+    "shutdown_phase": "running",
+    "delivered_command_count": 4,
+    "controller_tick_count": 3,
+    "dropped_input_telemetry_count": 0,
+    "dropped_control_telemetry_count": 0
+  },
+  "evidence": {
+    "capture": {
+      "input_complete": true,
+      "control_complete": true
+    },
+    "input_telemetry": [
+      {
+        "sequence": 0,
+        "received_time": {
+          "domain": "controller",
+          "ns": 1000000000
+        },
+        "sender_time": {
+          "domain": "sender",
+          "ns": 5000000000
+        },
+        "commanded_positions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "result": "accepted"
+      },
+      {
+        "sequence": 1,
+        "received_time": {
+          "domain": "controller",
+          "ns": 1000000000
+        },
+        "sender_time": {
+          "domain": "sender",
+          "ns": 5010000000
+        },
+        "commanded_positions": [
+          0.2,
+          0.15,
+          0.1,
+          0.2,
+          0.15,
+          0.25
+        ],
+        "result": "accepted"
+      },
+      {
+        "sequence": 2,
+        "received_time": {
+          "domain": "controller",
+          "ns": 1000000000
+        },
+        "sender_time": {
+          "domain": "sender",
+          "ns": 5020000000
+        },
+        "commanded_positions": [
+          0.3,
+          0.2,
+          0.2,
+          0.3,
+          0.2,
+          0.4
+        ],
+        "result": "accepted"
+      },
+      {
+        "sequence": 3,
+        "received_time": {
+          "domain": "controller",
+          "ns": 1000000000
+        },
+        "sender_time": {
+          "domain": "sender",
+          "ns": 5030000000
+        },
+        "commanded_positions": [
+          0.4,
+          0.25,
+          0.3,
+          0.4,
+          0.25,
+          0.55
+        ],
+        "result": "accepted"
+      }
+    ],
+    "control_telemetry": [
+      {
+        "sequence": 0,
+        "controller_time": {
+          "domain": "controller",
+          "ns": 1000000000
+        },
+        "target_positions": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "segment_elapsed_ns": 0,
+        "segment_duration_ns": 0,
+        "result": "buffering",
+        "state": "buffering",
+        "fault_reason": "none",
+        "failed_command": 4,
+        "failed_joint": 6,
+        "has_target": false,
+        "trajectory_failure_time_seconds": null,
+        "trajectory_failure_value": null
+      },
+      {
+        "sequence": 1,
+        "controller_time": {
+          "domain": "controller",
+          "ns": 1002000000
+        },
+        "target_positions": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ],
+        "segment_elapsed_ns": 0,
+        "segment_duration_ns": 20000000,
+        "result": "target_produced",
+        "state": "running",
+        "fault_reason": "none",
+        "failed_command": 4,
+        "failed_joint": 6,
+        "has_target": true,
+        "trajectory_failure_time_seconds": null,
+        "trajectory_failure_value": null
+      },
+      {
+        "sequence": 2,
+        "controller_time": {
+          "domain": "controller",
+          "ns": 1004000000
+        },
+        "target_positions": [
+          0.15,
+          0.125,
+          0.1,
+          0.15,
+          0.125,
+          0.175
+        ],
+        "segment_elapsed_ns": 10000000,
+        "segment_duration_ns": 20000000,
+        "result": "target_produced",
+        "state": "running",
+        "fault_reason": "none",
+        "failed_command": 4,
+        "failed_joint": 6,
+        "has_target": true,
+        "trajectory_failure_time_seconds": null,
+        "trajectory_failure_value": null
+      }
+    ]
+  },
+  "diagnostics": {
+    "codes": [],
+    "truncated": false
+  }
+}

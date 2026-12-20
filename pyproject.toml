@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cached-adversarial-testing-system"
+version = "1.0.0"
+description = "ATS distribution with optional qualified exact and gated semantic model-call caching"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { file = "LICENSE" }
+classifiers = [
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+]
+dependencies = [
+  "dspy[optuna]>=3.5,<3.6",
+  "jsonschema[format]>=4.23,<5",
+  "langgraph>=1.2,<1.3",
+]
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.112,<7",
+  "mypy>=1.13,<2",
+  "pytest>=8.3,<9",
+  "ruff>=0.8,<1",
+]
+
+[tool.uv]
+package = true
+
+[tool.cached-ats.gated-semantic]
+requirement = "gated-semantic-cache==0.1.0"
+source = "verified-local-wheel"
+manifest = "src/adversarial_testing/model/jags-artifact.json"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/adversarial_testing"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"NOTICE.md" = "adversarial_testing/_licenses/NOTICE.md"
+"LICENSES/gated-semantic-cache-MIT.txt" = "adversarial_testing/_licenses/gated-semantic-cache-MIT.txt"
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["adversarial_testing"]
+
+[[tool.mypy.overrides]]
+module = ["dspy", "dspy.*", "litellm.*", "optuna.*", "datasets.*"]
+ignore_missing_imports = true

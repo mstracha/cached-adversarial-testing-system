@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph Host["Local development workstation"]
+      UI["Operator CLI / review dashboard"]
+      LG["LangGraph process"]
+      DB[("SQLite checkpoint and finding store")]
+      Ollama["Ollama model server"]
+      Workers["Isolated C++ worker processes"]
+      Store[("Write-once artifact directories")]
+      Latex["Python charts and LaTeX renderer"]
+      Codex["Optional Codex SDK / MCP reviewer"]
+    end
+
+    subgraph Worker["Per-scenario worker boundary"]
+      CLI["ScenarioRunner"]
+      VH["VirtualTimeHarness"]
+      RH["RealTimeHarness"]
+      Oracle["Mechanical oracle adapter"]
+    end
+
+    UI <--> LG
+    LG <--> DB
+    LG <--> Ollama
+    LG -. "Escalated review" .-> Codex
+    LG --> Workers
+    Workers --> Worker
+    CLI --> VH
+    CLI --> RH
+    VH --> Oracle
+    RH --> Oracle
+    Worker --> Store
+    Store --> Latex
+    Latex --> UI

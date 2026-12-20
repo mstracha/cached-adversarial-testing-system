@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "executors": [
+    {
+      "executor_id": "local-agent-canvas",
+      "kind": "local-agent-canvas",
+      "enabled": true,
+      "trust_zone": "local-loopback",
+      "transport_ref": "openhands-local",
+      "credential_ref": "AWB_SESSION_API_KEY",
+      "profile_id": "47c4ca75-3892-412b-aff0-b75033532f1f",
+      "project_id": "adversarial-testing-system",
+      "executor_root": "/projects/adversarial-testing-system",
+      "knowledge_root": "/projects/knowledge",
+      "minimum_git_version": "2.49.1",
+      "isolation_kind": "worktree",
+      "operation_kinds": ["agent-canvas"],
+      "generation": 1
+    },
+    {
+      "executor_id": "local-agent-canvas-lfm",
+      "kind": "local-agent-canvas",
+      "enabled": true,
+      "trust_zone": "tailscale-private",
+      "transport_ref": "openhands-local",
+      "credential_ref": "AWB_SESSION_API_KEY",
+      "profile_id": "814e420a-334a-41da-82c8-8e8c2bb8ad7e",
+      "project_id": "adversarial-testing-system",
+      "executor_root": "/projects/adversarial-testing-system",
+      "knowledge_root": "/projects/knowledge",
+      "minimum_git_version": "2.49.1",
+      "isolation_kind": "worktree",
+      "operation_kinds": ["agent-canvas"],
+      "generation": 1
+    },
+    {
+      "executor_id": "local-agent-canvas-tokenlab",
+      "kind": "local-agent-canvas",
+      "enabled": true,
+      "trust_zone": "cloud-inference",
+      "transport_ref": "openhands-local",
+      "credential_ref": "AWB_SESSION_API_KEY",
+      "profile_id": "f80fce37-717c-4d2d-a645-98cc9e6a9d8a",
+      "project_id": "adversarial-testing-system",
+      "executor_root": "/projects/adversarial-testing-system",
+      "knowledge_root": "/projects/knowledge",
+      "minimum_git_version": "2.49.1",
+      "isolation_kind": "worktree",
+      "operation_kinds": ["agent-canvas"],
+      "generation": 1
+    }
+  ]
+}

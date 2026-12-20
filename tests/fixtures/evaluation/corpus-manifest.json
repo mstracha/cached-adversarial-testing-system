@@ -1,0 +1,22 @@
+{
+  "version": "1.0",
+  "corpus_id": "ats-m2-seeded-defects-v1",
+  "contract_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+  "splits": {
+    "train": {
+      "digest": "755d45564e78acbef7e735e10d2d6e2960b7d3156182d816dab5ee3b88104301",
+      "case_count": 2,
+      "mechanism_digests": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]
+    },
+    "development": {
+      "digest": "13aa7774cdffa7dfb08b904d3619702d7d6fc1427bb491db1af287ac80485500",
+      "case_count": 2,
+      "mechanism_digests": ["cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc", "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"]
+    },
+    "test": {
+      "digest": "ba79c43ce7eab049608b489ae02fea04679d198fd756ba5fec6d4bba82638704",
+      "case_count": 2,
+      "mechanism_digests": ["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"]
+    }
+  }
+}

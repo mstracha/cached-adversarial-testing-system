@@ -1,0 +1,401 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/attack-case.schema.json",
+  "title": "ATS Core Attack Case",
+  "description": "Canonical attack case with deterministic ordered payload pairs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "profile_ref",
+    "payload",
+    "seed",
+    "provenance"
+  ],
+  "properties": {
+    "case_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "profile_ref": {
+      "$ref": "#/$defs/identifier"
+    },
+    "payload": {
+      "type": "array",
+      "maxItems": 64,
+      "x-ats-canonical-pair-array": "/payload",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "$ref": "#/$defs/canonicalValue1"
+          }
+        ],
+        "items": false
+      }
+    },
+    "seed": {
+      "$ref": "#/$defs/uint64"
+    },
+    "provenance": {
+      "$ref": "#/$defs/identifier"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "uint64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    "canonicalScalar": {
+      "type": [
+        "null",
+        "boolean",
+        "number",
+        "string"
+      ]
+    },
+    "canonicalValue16": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 0
+        },
+        {
+          "type": "object",
+          "maxProperties": 0,
+          "additionalProperties": false
+        }
+      ]
+    },
+    "canonicalValue15": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue16"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue16"
+          }
+        }
+      ]
+    },
+    "canonicalValue14": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue15"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue15"
+          }
+        }
+      ]
+    },
+    "canonicalValue13": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue14"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue14"
+          }
+        }
+      ]
+    },
+    "canonicalValue12": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue13"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue13"
+          }
+        }
+      ]
+    },
+    "canonicalValue11": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue12"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue12"
+          }
+        }
+      ]
+    },
+    "canonicalValue10": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue11"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue11"
+          }
+        }
+      ]
+    },
+    "canonicalValue9": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue10"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue10"
+          }
+        }
+      ]
+    },
+    "canonicalValue8": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue9"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue9"
+          }
+        }
+      ]
+    },
+    "canonicalValue7": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue8"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue8"
+          }
+        }
+      ]
+    },
+    "canonicalValue6": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue7"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue7"
+          }
+        }
+      ]
+    },
+    "canonicalValue5": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue6"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue6"
+          }
+        }
+      ]
+    },
+    "canonicalValue4": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue5"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue5"
+          }
+        }
+      ]
+    },
+    "canonicalValue3": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue4"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue4"
+          }
+        }
+      ]
+    },
+    "canonicalValue2": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue3"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue3"
+          }
+        }
+      ]
+    },
+    "canonicalValue1": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/canonicalValue2"
+          }
+        },
+        {
+          "type": "object",
+          "maxProperties": 64,
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue2"
+          }
+        }
+      ]
+    }
+  }
+}

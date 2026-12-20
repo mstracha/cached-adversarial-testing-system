@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "profile_id": "tci-virtual-time-v1.0.1-candidate",
+  "contract_version": "1.0",
+  "target": {
+    "repository_url": "https://github.com/mstracha/teleoperation-command-interpolator",
+    "release": "1.0.1-candidate",
+    "commit": "f1b804f43ee8ba5d0a1b9cee15ec3fa6e6b444d1",
+    "license": "MIT"
+  },
+  "build": {
+    "build_id": "tci-1.0.1-candidate-msvc19.50-x64-release-observed",
+    "compiler_id": "msvc-19.50.35720.0",
+    "platform_id": "windows-x86_64",
+    "build_mode": "Release",
+    "debug_information": "embedded",
+    "generator": "NMake Makefiles",
+    "source_modified": false,
+    "expected_ctest_suites": 10,
+    "observed_ctest_suites_passed": 10,
+    "evidence_note": "Observed build evidence for one sandbox-compatible configuration of a local candidate, not a universal build claim and not a published release. The candidate is the locally corrected inclusive-minimum checkout at commit f1b804f43ee8ba5d0a1b9cee15ec3fa6e6b444d1, whose only behavioral change from v1.0.0 is that the minimum-interval comparison became strict-less-than, plus explicit below/equal/above regression tests and the local CMake package version 1.0.1. The verified Windows baseline is MSVC 19.50.35720.0 x64 Release with 10 of 10 upstream CTest suites passing. The sandbox-compatible local build used the Visual Studio 2026 x64 environment, NMake Makefiles, Release mode, embedded /Z7 debug information, and no source modification beyond the reviewed candidate patch. See docs/operations/TCI_BUILD_M3.md."
+  },
+  "executable": {
+    "launch_mode": "direct",
+    "arguments": [],
+    "executable_digest": null,
+    "digest_status": "pending_build_record",
+    "digest_note": "The executable is identified only by the lowercase SHA-256 digest of its exact bytes. That digest is established by a separately reviewed build record produced from the build identity above and is written into each request by the adapter. This profile deliberately carries no path, file name, search directory, or tool hint: a request whose executable digest is absent or malformed is invalid, and no launch may discover an executable from PATH, a registry, a solution file, or model output."
+  },
+  "process": {
+    "timeout_ms": 30000,
+    "max_stdin_bytes": 1048576,
+    "max_stdout_bytes": 4194304,
+    "max_stderr_bytes": 16384,
+    "shell": false,
+    "ambient_retry": false,
+    "inherited_environment": false,
+    "inherited_credentials": false,
+    "network_access": false,
+    "child_environment_allowlist": ["SYSTEMROOT", "WINDIR"],
+    "working_directory_policy": "empty_sandbox_directory",
+    "inherited_handles": false,
+    "process_group_policy": "windows-job-kill-on-close-active-process-1-no-breakaway-v1",
+    "windows_isolation_policy": "appcontainer-zero-capabilities-job-v1",
+    "windows_network_deny_policy": "appcontainer-zero-capabilities-v1",
+    "stderr_retention": "redact_then_hash",
+    "stderr_redaction_profile": "ats-host-secrets-v1"
+  },
+  "telemetry": {
+    "max_input_samples": 2048,
+    "max_control_samples": 2048
+  },
+  "scenario_limits": {
+    "max_commands": 4096,
+    "max_controller_ticks": 10000000,
+    "max_controller_period_ns": 1000000000,
+    "max_controller_instant_ns": 4000000000000000,
+    "max_delivery_offset_ns": 1000000000000,
+    "max_cumulative_delivery_ns": 4096000000000000,
+    "max_configuration_component_ns": 1000000000000
+  }
+}

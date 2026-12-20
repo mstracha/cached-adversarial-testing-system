@@ -1,0 +1,475 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/adversarial-testing-system/tci/virtual-time-result.schema.json",
+  "title": "TCI v1.0.0 virtual-time process result",
+  "description": "A closed result envelope that separates process disposition, harness outcome, and evidence completeness. Cross-member completeness and exit reconciliation use the exact semantic predicates frozen in tci-process-v1.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_version", "process_disposition", "identity_status", "process", "evidence_completeness", "diagnostics"],
+  "properties": {
+    "contract_version": {"const": "1.0"},
+    "process_disposition": {"enum": ["exited", "request_rejected", "launch_failed", "timed_out", "cancelled", "output_limit_exceeded", "adapter_failure"]},
+    "identity_status": {"enum": ["unavailable", "request_bound"]},
+    "identity": {"$ref": "#/$defs/identity"},
+    "process": {"$ref": "#/$defs/process"},
+    "evidence_completeness": {"enum": ["complete", "incomplete", "unavailable"]},
+    "run": {"$ref": "#/$defs/run"},
+    "evidence": {"$ref": "#/$defs/evidence"},
+    "diagnostics": {"$ref": "#/$defs/diagnostics"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"identity_status": {"const": "request_bound"}}},
+      "then": {"required": ["identity"]},
+      "else": {"properties": {"identity": false}}
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "request_rejected"}}},
+      "then": {
+        "properties": {
+          "identity_status": {"const": "unavailable"},
+          "process": {
+            "properties": {
+              "started": {"const": false},
+              "termination": {"const": "not_started"},
+              "exit_code": {"type": "null"},
+              "stdout": {
+                "properties": {
+                  "digest": {"const": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+                  "byte_count": {"const": 0},
+                  "complete": {"const": true},
+                  "parsed": {"const": false}
+                }
+              },
+              "stderr": {
+                "properties": {
+                  "redacted_digest": {"const": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+                  "redacted_byte_count": {"const": 0},
+                  "source_truncated": {"const": false},
+                  "retention_truncated": {"const": false}
+                }
+              },
+              "isolation": {
+                "properties": {
+                  "status": {"const": "not_attempted"},
+                  "appcontainer_sid_digest": {"type": "null"},
+                  "job_kill_on_close": {"const": false},
+                  "child_assigned_before_resume": {"const": false}
+                }
+              }
+            }
+          },
+          "evidence_completeness": {"const": "unavailable"},
+          "run": false,
+          "evidence": false
+        }
+      }
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "launch_failed"}}},
+      "then": {
+        "properties": {
+          "process": {
+            "properties": {
+              "started": {"const": false},
+              "termination": {"const": "launch_failed"},
+              "exit_code": {"type": "null"},
+              "stdout": {
+                "properties": {
+                  "digest": {"const": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+                  "byte_count": {"const": 0},
+                  "complete": {"const": true},
+                  "parsed": {"const": false}
+                }
+              },
+              "isolation": {
+                "properties": {
+                  "status": {"enum": ["not_attempted", "failed"]}
+                }
+              }
+            }
+          },
+          "evidence_completeness": {"const": "unavailable"},
+          "run": false,
+          "evidence": false
+        }
+      }
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "exited"}}},
+      "then": {
+        "required": ["identity", "run", "evidence"],
+        "properties": {
+          "identity_status": {"const": "request_bound"},
+          "process": {
+            "properties": {
+              "started": {"const": true},
+              "termination": {"enum": ["normal_exit", "nonzero_exit"]},
+              "exit_code": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647},
+              "stdout": {"properties": {"parsed": {"const": true}, "complete": {"const": true}}},
+              "isolation": {"properties": {"status": {"const": "established"}}}
+            }
+          },
+          "evidence_completeness": {"enum": ["complete", "incomplete"]}
+        }
+      }
+    },
+    {
+      "if": {"properties": {"process_disposition": {"enum": ["timed_out", "cancelled", "output_limit_exceeded", "adapter_failure"]}}},
+      "then": {
+        "properties": {
+          "identity_status": {"const": "request_bound"},
+          "process": {
+            "properties": {
+              "started": {"const": true},
+              "stdout": {"properties": {"parsed": {"const": false}}},
+              "isolation": {"properties": {"status": {"const": "established"}}}
+            }
+          },
+          "evidence_completeness": {"enum": ["incomplete", "unavailable"]},
+          "run": false
+        }
+      }
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "timed_out"}}},
+      "then": {"properties": {"process": {"properties": {"termination": {"const": "timeout_kill"}, "exit_code": {"type": "null"}}}}}
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "cancelled"}}},
+      "then": {"properties": {"process": {"properties": {"termination": {"const": "cancel_kill"}, "exit_code": {"type": "null"}}}}}
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "output_limit_exceeded"}}},
+      "then": {"properties": {"process": {"properties": {"termination": {"const": "output_kill"}, "exit_code": {"type": "null"}}}}}
+    },
+    {
+      "if": {"properties": {"process_disposition": {"const": "adapter_failure"}}},
+      "then": {"properties": {"process": {"properties": {"termination": {"const": "adapter_failure"}, "exit_code": {"type": "null"}}}}}
+    },
+    {
+      "if": {"properties": {"evidence_completeness": {"const": "complete"}}},
+      "then": {
+        "required": ["run", "evidence"],
+        "properties": {
+          "process_disposition": {"const": "exited"},
+          "process": {
+            "properties": {
+              "termination": {"const": "normal_exit"},
+              "exit_code": {"const": 0},
+              "stdout": {"properties": {"parsed": {"const": true}, "complete": {"const": true}}}
+            }
+          },
+          "run": {
+            "properties": {
+              "dropped_input_telemetry_count": {"const": 0},
+              "dropped_control_telemetry_count": {"const": 0}
+            }
+          },
+          "evidence": {
+            "properties": {
+              "capture": {
+                "properties": {
+                  "input_complete": {"const": true},
+                  "control_complete": {"const": true}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {"properties": {"evidence_completeness": {"const": "incomplete"}}},
+      "then": {"required": ["evidence"]},
+      "else": {
+        "if": {"properties": {"evidence_completeness": {"const": "unavailable"}}},
+        "then": {"properties": {"evidence": false}}
+      }
+    },
+    {
+      "if": {
+        "required": ["run"],
+        "properties": {
+          "run": {
+            "properties": {
+              "outcome": {"enum": ["invalid_controller_range", "invalid_controller_period", "delivery_times_out_of_order", "controller_tick_limit_exceeded"]}
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence_completeness": {"const": "complete"},
+          "evidence": {
+            "properties": {
+              "input_telemetry": {"maxItems": 0},
+              "control_telemetry": {"maxItems": 0}
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": ["run"],
+        "properties": {
+          "run": {"properties": {"outcome": {"enum": ["completed", "faulted"]}}}
+        }
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "properties": {
+              "input_telemetry": {"minItems": 1},
+              "control_telemetry": {"minItems": 1}
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0, "maximum": 10000000},
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["request_id", "request_digest", "target_id", "profile_digest", "target_commit", "build_id", "executable_digest"],
+      "properties": {
+        "request_id": {"$ref": "#/$defs/identifier"},
+        "request_digest": {"$ref": "#/$defs/digest"},
+        "target_id": {"const": "tci-virtual-time-v1.0.0"},
+        "profile_digest": {"const": "3fc9e38ce3610bdd6a67a787eccc61ef2cee1734e4b0ebf4b7908c84be985820"},
+        "target_commit": {"const": "bb3f6e83f5fa74fa743cfc0ea526429bc9d37d87"},
+        "build_id": {"const": "tci-1.0.0-msvc19.50-x64-release-observed"},
+        "executable_digest": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "stdoutRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["digest", "byte_count", "complete", "parsed"],
+      "properties": {
+        "digest": {"$ref": "#/$defs/digest"},
+        "byte_count": {"type": "integer", "minimum": 0, "maximum": 4194304},
+        "complete": {"type": "boolean"},
+        "parsed": {"type": "boolean"}
+      }
+    },
+    "stderrRecord": {
+      "description": "Digest and byte count cover the retained bytes after deterministic redaction; raw stderr is never retained.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["redaction_profile", "redacted_digest", "redacted_byte_count", "source_truncated", "retention_truncated"],
+      "properties": {
+        "redaction_profile": {"const": "ats-host-secrets-v1"},
+        "redacted_digest": {"$ref": "#/$defs/digest"},
+        "redacted_byte_count": {"type": "integer", "minimum": 0, "maximum": 16384},
+        "source_truncated": {"type": "boolean"},
+        "retention_truncated": {"type": "boolean"}
+      }
+    },
+    "isolationAttestation": {
+      "description": "Windows AppContainer and Job Object establishment facts recorded before the child is resumed.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "network_policy", "status", "appcontainer_sid_digest", "capability_count", "job_kill_on_close", "active_process_limit", "breakaway_denied", "child_assigned_before_resume"],
+      "properties": {
+        "policy": {"const": "appcontainer-zero-capabilities-job-v1"},
+        "network_policy": {"const": "appcontainer-zero-capabilities-v1"},
+        "status": {"enum": ["not_attempted", "established", "failed"]},
+        "appcontainer_sid_digest": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "capability_count": {"const": 0},
+        "job_kill_on_close": {"type": "boolean"},
+        "active_process_limit": {"const": 1},
+        "breakaway_denied": {"type": "boolean"},
+        "child_assigned_before_resume": {"type": "boolean"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"const": "established"}}},
+          "then": {
+            "properties": {
+              "appcontainer_sid_digest": {"type": "string"},
+              "job_kill_on_close": {"const": true},
+              "breakaway_denied": {"const": true},
+              "child_assigned_before_resume": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"status": {"const": "not_attempted"}}},
+          "then": {
+            "properties": {
+              "appcontainer_sid_digest": {"type": "null"},
+              "job_kill_on_close": {"const": false},
+              "breakaway_denied": {"const": false},
+              "child_assigned_before_resume": {"const": false}
+            }
+          }
+        }
+      ]
+    },
+    "process": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["started", "termination", "exit_code", "stdout", "stderr", "isolation"],
+      "properties": {
+        "started": {"type": "boolean"},
+        "termination": {"enum": ["not_started", "launch_failed", "normal_exit", "nonzero_exit", "timeout_kill", "cancel_kill", "output_kill", "adapter_failure"]},
+        "exit_code": {"type": ["integer", "null"], "minimum": -2147483648, "maximum": 2147483647},
+        "stdout": {"$ref": "#/$defs/stdoutRecord"},
+        "stderr": {"$ref": "#/$defs/stderrRecord"},
+        "isolation": {"$ref": "#/$defs/isolationAttestation"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "final_state", "fault_reason", "shutdown_phase", "delivered_command_count", "controller_tick_count", "dropped_input_telemetry_count", "dropped_control_telemetry_count"],
+      "properties": {
+        "outcome": {"enum": ["completed", "faulted", "invalid_controller_range", "invalid_controller_period", "delivery_times_out_of_order", "controller_tick_limit_exceeded"]},
+        "final_state": {"enum": ["buffering", "running", "holding", "faulted"]},
+        "fault_reason": {"$ref": "#/$defs/faultReason"},
+        "shutdown_phase": {"enum": ["running", "stop_requested", "draining_logs", "complete"]},
+        "delivered_command_count": {"$ref": "#/$defs/count"},
+        "controller_tick_count": {"$ref": "#/$defs/count"},
+        "dropped_input_telemetry_count": {"$ref": "#/$defs/count"},
+        "dropped_control_telemetry_count": {"$ref": "#/$defs/count"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"outcome": {"const": "faulted"}}},
+          "then": {"properties": {"final_state": {"const": "faulted"}, "fault_reason": {"not": {"const": "none"}}}}
+        },
+        {
+          "if": {"properties": {"outcome": {"const": "completed"}}},
+          "then": {
+            "properties": {
+              "final_state": {"enum": ["buffering", "running", "holding"]},
+              "fault_reason": {"const": "none"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"outcome": {"enum": ["invalid_controller_range", "invalid_controller_period", "delivery_times_out_of_order", "controller_tick_limit_exceeded"]}}},
+          "then": {
+            "properties": {
+              "final_state": {"const": "buffering"},
+              "fault_reason": {"const": "none"},
+              "shutdown_phase": {"const": "running"},
+              "delivered_command_count": {"const": 0},
+              "controller_tick_count": {"const": 0},
+              "dropped_input_telemetry_count": {"const": 0},
+              "dropped_control_telemetry_count": {"const": 0}
+            }
+          }
+        }
+      ]
+    },
+    "faultReason": {
+      "enum": ["none", "excessive_sender_gap", "receive_timeout", "controller_time_regression", "controller_time_before_latest_receive", "command_buffer_inconsistent", "invalid_segment_timing", "invalid_state_transition", "missing_hold_target", "advance_limit_exceeded", "derivative_estimation_failed", "trajectory_configuration_failed", "trajectory_position_limit_exceeded", "trajectory_velocity_limit_exceeded", "trajectory_acceleration_limit_exceeded", "trajectory_jerk_limit_exceeded", "trajectory_evaluation_failed"]
+    },
+    "controllerInstant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "ns"],
+      "properties": {"domain": {"const": "controller"}, "ns": {"type": "integer", "minimum": 0, "maximum": 4000000000000000}}
+    },
+    "senderInstant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain", "ns"],
+      "properties": {"domain": {"const": "sender"}, "ns": {"type": "integer", "minimum": -4000000000000000, "maximum": 4000000000000000}}
+    },
+    "jointValue": {"type": "number", "minimum": -1000000, "maximum": 1000000},
+    "jointValues": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"$ref": "#/$defs/jointValue"}},
+    "inputSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "received_time", "sender_time", "commanded_positions", "result"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 0, "maximum": 2047},
+        "received_time": {"$ref": "#/$defs/controllerInstant"},
+        "sender_time": {"$ref": "#/$defs/senderInstant"},
+        "commanded_positions": {"$ref": "#/$defs/jointValues"},
+        "result": {"enum": ["accepted", "rejected_position_not_finite", "rejected_position_out_of_range", "rejected_duplicate_or_out_of_order", "rejected_interval_too_small", "rejected_excessive_sender_gap", "rejected_buffer_full"]}
+      }
+    },
+    "controlSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "controller_time", "target_positions", "segment_elapsed_ns", "segment_duration_ns", "result", "state", "fault_reason", "failed_command", "failed_joint", "has_target", "trajectory_failure_time_seconds", "trajectory_failure_value"],
+      "properties": {
+        "sequence": {"type": "integer", "minimum": 0, "maximum": 2047},
+        "controller_time": {"$ref": "#/$defs/controllerInstant"},
+        "target_positions": {"$ref": "#/$defs/jointValues"},
+        "segment_elapsed_ns": {"type": "integer", "minimum": -4000000000000000, "maximum": 4000000000000000},
+        "segment_duration_ns": {"type": "integer", "minimum": -4000000000000000, "maximum": 4000000000000000},
+        "result": {"enum": ["buffering", "target_produced", "holding", "faulted"]},
+        "state": {"enum": ["buffering", "running", "holding", "faulted"]},
+        "fault_reason": {"$ref": "#/$defs/faultReason"},
+        "failed_command": {"type": "integer", "minimum": 0, "maximum": 4},
+        "failed_joint": {"type": "integer", "minimum": 0, "maximum": 6},
+        "has_target": {"type": "boolean"},
+        "trajectory_failure_time_seconds": {"type": ["number", "null"], "minimum": 0, "maximum": 1000000},
+        "trajectory_failure_value": {"type": ["number", "null"], "minimum": -1000000, "maximum": 1000000}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"fault_reason": {"not": {"const": "none"}}}},
+          "then": {
+            "properties": {
+              "result": {"const": "faulted"},
+              "state": {"const": "faulted"}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"fault_reason": {"enum": ["trajectory_configuration_failed", "trajectory_position_limit_exceeded", "trajectory_velocity_limit_exceeded", "trajectory_acceleration_limit_exceeded", "trajectory_jerk_limit_exceeded", "trajectory_evaluation_failed"]}}},
+          "then": {
+            "properties": {
+              "result": {"const": "faulted"},
+              "state": {"const": "faulted"},
+              "trajectory_failure_time_seconds": {"type": "number"},
+              "trajectory_failure_value": {"type": "number"}
+            }
+          },
+          "else": {
+            "properties": {
+              "trajectory_failure_time_seconds": {"type": "null"},
+              "trajectory_failure_value": {"type": "null"}
+            }
+          }
+        }
+      ]
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["input_complete", "control_complete"],
+      "properties": {"input_complete": {"type": "boolean"}, "control_complete": {"type": "boolean"}}
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capture", "input_telemetry", "control_telemetry"],
+      "properties": {
+        "capture": {"$ref": "#/$defs/capture"},
+        "input_telemetry": {"type": "array", "maxItems": 2048, "items": {"$ref": "#/$defs/inputSample"}},
+        "control_telemetry": {"type": "array", "maxItems": 2048, "items": {"$ref": "#/$defs/controlSample"}}
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["codes", "truncated"],
+      "properties": {
+        "codes": {"type": "array", "maxItems": 32, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}},
+        "truncated": {"type": "boolean"}
+      }
+    }
+  }
+}

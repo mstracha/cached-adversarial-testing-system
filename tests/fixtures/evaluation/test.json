@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "split": "test",
+  "cases": [
+    {
+      "case_id": "test-cancellation",
+      "mechanism_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "seeded_defect_digest": "1555555555555555555555555555555555555555555555555555555555555555",
+      "proposal_digest": "2555555555555555555555555555555555555555555555555555555555555555",
+      "proposal_label": "useful",
+      "critique_verdict": "confirmed",
+      "evidence_digests": ["3555555555555555555555555555555555555555555555555555555555555555"],
+      "human_review_expected": false,
+      "provenance_digest": "4555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "case_id": "test-unsupported",
+      "mechanism_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "seeded_defect_digest": "1666666666666666666666666666666666666666666666666666666666666666",
+      "proposal_digest": "2666666666666666666666666666666666666666666666666666666666666666",
+      "proposal_label": "non_useful",
+      "critique_verdict": "rejected",
+      "evidence_digests": [],
+      "human_review_expected": true,
+      "provenance_digest": "4666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ]
+}

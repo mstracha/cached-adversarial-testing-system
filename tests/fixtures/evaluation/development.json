@@ -1,0 +1,28 @@
+{
+  "version": "1.0",
+  "split": "development",
+  "cases": [
+    {
+      "case_id": "dev-boundary",
+      "mechanism_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "seeded_defect_digest": "1333333333333333333333333333333333333333333333333333333333333333",
+      "proposal_digest": "2333333333333333333333333333333333333333333333333333333333333333",
+      "proposal_label": "useful",
+      "critique_verdict": "confirmed",
+      "evidence_digests": ["3333333333333333333333333333333333333333333333333333333333333333"],
+      "human_review_expected": false,
+      "provenance_digest": "4333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "case_id": "dev-review",
+      "mechanism_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "seeded_defect_digest": "1444444444444444444444444444444444444444444444444444444444444444",
+      "proposal_digest": "2444444444444444444444444444444444444444444444444444444444444444",
+      "proposal_label": "non_useful",
+      "critique_verdict": "ambiguous",
+      "evidence_digests": [],
+      "human_review_expected": true,
+      "provenance_digest": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ]
+}

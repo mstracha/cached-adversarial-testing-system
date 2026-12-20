@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "campaign_id": "teleoperation-boundary-baseline-0001",
+  "system_under_test_commit": "bb3f6e83f5fa74fa743cfc0ea526429bc9d37d87",
+  "design_record_version": "1.0",
+  "property_catalog_version": "0.1.0",
+  "created_at": "2026-07-21T20:00:00-07:00",
+  "budgets": {
+    "wall_time_seconds": 14400,
+    "maximum_scenarios": 100000,
+    "maximum_model_tokens": 250000,
+    "maximum_human_minutes": 30,
+    "maximum_artifact_bytes": 10737418240
+  },
+  "models": [
+    {
+      "role": "scenario_family_designer",
+      "provider": "ollama",
+      "model": "qwen3.6-35b-a3b",
+      "reasoning_effort": "local-default",
+      "configuration_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "role": "bulk_classifier",
+      "provider": "ollama",
+      "model": "qwen-14-4k",
+      "reasoning_effort": "local-default",
+      "configuration_hash": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  ],
+  "seed_sets": [
+    {
+      "family_id": "minimum-message-interval-boundaries",
+      "first_seed": 184467,
+      "count": 1000
+    }
+  ],
+  "stop_policy": {
+    "novelty_plateau_batches": 10,
+    "minimum_seeded_defect_recall": 0.9,
+    "minimum_mutation_score": 0.8
+  }
+}

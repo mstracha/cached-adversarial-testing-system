@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant O as Orchestrator
+    participant R as Reducer
+    participant C as Independent critic
+    participant H as Human reviewer
+    participant G as Regression curator
+
+    O->>R: Candidate violation and original scenario
+    loop Until locally minimal or budget exhausted
+        R->>R: Remove commands, joints and timing complexity
+        R->>R: Re-run deterministic oracle
+    end
+    R-->>O: Minimal scenario and reproduction command
+    O->>C: Claim, predicate, telemetry slice and source evidence
+    C-->>O: Confirmed, rejected or specification ambiguity
+    alt Confirmed and policy-covered
+        O->>G: Create proposed regression artifact
+        G-->>O: Regression ID and expected result
+    else Human decision required
+        O->>H: One-screen review packet
+        H-->>O: Accept, reject, defer or redefine property
+        O->>G: Apply approved decision
+    end

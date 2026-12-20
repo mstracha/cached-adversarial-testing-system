@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "canonicalScalar": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "canonicalValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/canonicalScalar"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/canonicalValue"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/canonicalValue"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "digest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "identifier": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$",
+      "type": "string"
+    },
+    "uint64": {
+      "maximum": 18446744073709551615,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$id": "https://musicshaper.dev/adversarial-testing/ats-core-v1/event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Monotonically ordered state transition with campaign, case, sequence, event kind, and deterministic payload. Wall-clock display data cannot determine ordering and has no field here. The payload is closed canonical JSON: the integrated model freezes it without bound checks, so the schema declares no breadth, depth, or scalar limits for it.",
+  "properties": {
+    "campaign_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "case_digest": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      ]
+    },
+    "event_kind": {
+      "enum": [
+        "campaign_created",
+        "campaign_validated",
+        "campaign_rejected",
+        "campaign_started",
+        "case_scheduled",
+        "case_skipped",
+        "case_started",
+        "case_finished",
+        "campaign_stopping",
+        "campaign_cancelled",
+        "campaign_completed",
+        "campaign_budget_exhausted",
+        "campaign_infrastructure_failed"
+      ]
+    },
+    "payload": {
+      "additionalProperties": {
+        "$ref": "#/$defs/canonicalValue"
+      },
+      "type": "object"
+    },
+    "sequence": {
+      "$ref": "#/$defs/uint64"
+    }
+  },
+  "required": [
+    "sequence",
+    "campaign_id",
+    "event_kind",
+    "case_digest",
+    "payload"
+  ],
+  "title": "ATS Core v1 event record",
+  "type": "object"
+}

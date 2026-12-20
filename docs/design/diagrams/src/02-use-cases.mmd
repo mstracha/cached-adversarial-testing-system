@@ -1,0 +1,33 @@
+flowchart LR
+    Researcher["Researcher / developer"]
+    Reviewer["Human safety reviewer"]
+    CI["Scheduled campaign runner"]
+    Model["Reasoning model"]
+
+    subgraph System["Adversarial-testing system"]
+      U1(["Extract and challenge properties"])
+      U2(["Design scenario families"])
+      U3(["Run deterministic campaigns"])
+      U4(["Replay timing-sensitive cases"])
+      U5(["Minimize counterexamples"])
+      U6(["Deduplicate and classify findings"])
+      U7(["Generate evidence-backed report"])
+      U8(["Escalate bounded decisions"])
+      U9(["Promote findings to regression tests"])
+    end
+
+    Researcher --> U1
+    Researcher --> U2
+    CI --> U3
+    Model --> U1
+    Model --> U2
+    U2 --> U3
+    U3 --> U4
+    U3 --> U5
+    U4 --> U6
+    U5 --> U6
+    U6 --> U7
+    U6 --> U8
+    Reviewer --> U8
+    Reviewer --> U9
+    U7 --> Researcher

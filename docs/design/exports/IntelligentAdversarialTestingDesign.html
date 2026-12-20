@@ -1,0 +1,1281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Adversarial Testing System - Design Specification</title>
+<style>
+  :root { --ink:#17212b; --muted:#536270; --blue:#345b78; --deep:#173f5b; --pale:#eaf1f8; --rule:#c8d2da; --warn:#b04444; --green:#2f6f56; }
+  * { box-sizing:border-box; }
+  html { background:#edf1f4; }
+  body { max-width:1040px; margin:24px auto; padding:54px 70px; background:#fff; color:var(--ink); font:16px/1.55 Arial, Helvetica, sans-serif; box-shadow:0 2px 18px #0002; }
+  .cover { min-height:88vh; display:flex; flex-direction:column; justify-content:center; }
+  .cover h1 { font-size:2.55rem; }
+  h1 { color:var(--deep); font-size:2.35rem; line-height:1.1; margin:0 0 .55rem; border-bottom:4px solid var(--blue); padding-bottom:.5rem; }
+  h2 { color:var(--deep); font-size:1.65rem; line-height:1.2; margin:2.5rem 0 .8rem; border-bottom:1px solid var(--rule); padding-bottom:.25rem; break-after:avoid; }
+  h3 { color:#28546f; font-size:1.25rem; margin:1.8rem 0 .55rem; break-after:avoid; }
+  h4 { font-size:1.05rem; margin:1.25rem 0 .35rem; break-after:avoid; }
+  p, li { orphans:3; widows:3; }
+  blockquote { margin:1.1rem 0; padding:.8rem 1rem; border-left:5px solid var(--warn); background:#fff4f2; color:#4a2525; }
+  blockquote strong:first-child { color:#7d2929; }
+  code { font-family:Consolas, "Courier New", monospace; background:#f1f4f6; padding:.08rem .25rem; border-radius:3px; }
+  pre { background:#17212b; color:#f4f7fa; padding:1rem; overflow:auto; border-radius:5px; break-inside:avoid; font-size:.86rem; }
+  pre code { background:transparent; color:inherit; padding:0; }
+  table { width:100%; border-collapse:collapse; margin:1rem 0 1.4rem; font-size:.91rem; break-inside:auto; }
+  th { background:var(--pale); color:var(--deep); text-align:left; }
+  th, td { border:1px solid #aebbc5; padding:.45rem .55rem; vertical-align:top; }
+  tr { break-inside:avoid; }
+  img { display:block; max-width:100%; max-height:840px; width:auto; height:auto; margin:1rem auto 1.5rem; break-inside:avoid; }
+  hr { border:0; border-top:1px solid var(--rule); margin:2rem 0; }
+  a { color:#255c80; }
+  .contents { margin:2rem 0; padding:1.1rem 1.4rem; background:#f5f8fa; border:1px solid var(--rule); border-radius:6px; }
+  .contents h2 { margin:0 0 .6rem; border:0; font-size:1.2rem; }
+  .contents ol { columns:2; column-gap:2rem; margin:.4rem 0; padding-left:1.4rem; font-size:.9rem; }
+  .contents li { break-inside:avoid; margin:.2rem 0; }
+  .page-break { break-before:page; }
+  @media print {
+    @page { size:A4; margin:14mm 15mm 16mm; }
+    html, body { background:#fff; }
+    body { max-width:none; margin:0; padding:0; box-shadow:none; font-size:9.2pt; line-height:1.38; }
+    .cover { min-height:250mm; break-after:page; }
+    .cover h1 { font-size:25pt; }
+    h1 { font-size:23pt; }
+    h2 { font-size:15.5pt; margin-top:1.55rem; }
+    h3 { font-size:12pt; margin-top:1.15rem; }
+    h4 { font-size:10.2pt; }
+    table { font-size:7.8pt; }
+    pre { font-size:7.5pt; white-space:pre-wrap; overflow-wrap:anywhere; }
+    img { max-height:238mm; }
+    .contents { break-after:page; }
+    .page-break { break-before:page; }
+    a { color:inherit; text-decoration:none; }
+  }
+</style>
+</head>
+<body>
+<section class="cover"><h1>Intelligent Adversarial Testing System</h1>
+<p><strong>Architecture and implementation specification, using the Teleoperation Command Interpolator as the first system under test</strong></p>
+<p>Version 0.3 - September 2026<br>
+Status: proposed implementation specification<br>
+System-under-test baseline: <a href="https://github.com/mstracha/teleoperation-command-interpolator/releases/tag/v1.0.0">Teleoperation Command Interpolator v1.0.0</a>, Git commit <code>bb3f6e83f5fa74fa743cfc0ea526429bc9d37d87</code><br>
+Documentation baseline reviewed for this specification: Teleoperation Command Interpolator v1.0.0 design record</p>
+<blockquote>
+<p><strong>Assurance boundary:</strong> This document specifies an experimental software quality-assurance system. It does not certify the command interpolator or any physical robot. Testing can expose defects and accumulate evidence; it cannot establish that an implementation is universally foolproof. Any formal result applies only to the stated model, property, bounds, environment, and assumptions.</p>
+</blockquote>
+</section>
+<aside class="contents"><h2>Contents</h2><ol><li>Purpose and relationship to the system under test</li>
+<li>Goals, non-goals, and success definition</li>
+<li>Assurance model and claim discipline</li>
+<li>Actors and use cases</li>
+<li>System architecture</li>
+<li>LangGraph workflow and durable state</li>
+<li>DSPy program design</li>
+<li>Evidence access and source-code introspection</li>
+<li>Scenario and experiment contract</li>
+<li>Required C++ adapter changes</li>
+<li>Initial property catalog</li>
+<li>Adversarial scenario strategies</li>
+<li>Finding lifecycle and human review</li>
+<li>Cost-efficient model and compute routing</li>
+<li>Reporting and visualization pipeline</li>
+<li>Deployment and security architecture</li>
+<li>ROS2 integration boundary</li>
+<li>Formal-analysis escalation path</li>
+<li>Campaign stopping and convergence</li>
+<li>Implementation sequence and review gates</li>
+<li>Acceptance criteria for version 1.0</li>
+<li>Risks and open design questions</li>
+<li>References and maintained artifacts</li></ol></aside>
+<h2>1. Purpose and relationship to the system under test</h2>
+<p>This specification defines a reusable intelligent testing laboratory whose first system under test is the six-joint teleoperation command interpolator documented in the <a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/docs/design/TeleoperationCommandInterpolatorDesign.md">Teleoperation Command Interpolator v1.0.0 design record</a>. That design record remains authoritative for what the interpolator is intended to do. This document is authoritative for how an automated investigator will challenge those claims, preserve evidence, involve a human, and report what it learns.</p>
+<p>The laboratory combines four different forms of work:</p>
+<ol>
+<li>deterministic experiment generation, execution, measurement, and invariant checking;</li>
+<li>language-model reasoning about design assumptions, unexplored boundaries, and failure mechanisms;</li>
+<li>durable workflow orchestration, budgeting, replay, and human interruption;</li>
+<li>evidence packaging, visualization, and scientific reporting.</li>
+</ol>
+<p>The first implementation is a deterministic Python and C++ evidence pipeline. LangGraph may later coordinate long-running workflow state, and DSPy may optimize bounded language-model components after measured baselines exist. Typed decision models and semantic caches are optional providers behind explicit contracts. The language model proposes and interprets; deterministic software decides whether an encoded numerical or state invariant passed.</p>
+<p>The system is intended to become a general software assurance engine. The teleoperation interpolator is deliberately small enough to establish the architecture, metrics, and human-review discipline before applying the method to larger codebases.</p>
+<p><img src="../diagrams/rendered/01-system-context.svg" alt="System context"></p>
+<h2>2. Goals, non-goals, and success definition</h2>
+<h3>2.1 Goals</h3>
+<p>The system shall:</p>
+<ul>
+<li>discover distinct, reproducible weaknesses rather than merely generate large numbers of tests;</li>
+<li>convert design statements into a versioned catalog of executable properties;</li>
+<li>let reasoning models design parameterized scenario families and new investigative hypotheses;</li>
+<li>expand those families deterministically into many command streams without one model call per test;</li>
+<li>run virtual-time experiments quickly and real-thread experiments selectively;</li>
+<li>distinguish expected safety rejection from an actual invariant violation;</li>
+<li>minimize a complex failure to a small, replayable counterexample;</li>
+<li>preserve source, prompt, model, configuration, seed, input, output, and oracle provenance;</li>
+<li>measure the effectiveness and cost of the testing system itself;</li>
+<li>present the human with only novel, consequential, or specification-changing decisions;</li>
+<li>generate a polished, evidence-backed HTML, PDF, and machine-readable campaign report;</li>
+<li>turn accepted findings into permanent regression artifacts before any proposed repair is evaluated;</li>
+<li>separate a reusable campaign kernel from system-specific schemas, adapters, properties, and oracles;</li>
+<li>validate that separation against a second, materially different system under test before claiming generality.</li>
+</ul>
+<h3>2.2 Non-goals</h3>
+<p>The initial system shall not:</p>
+<ul>
+<li>control physical hardware;</li>
+<li>declare the interpolator safe for deployment;</li>
+<li>allow a model to weaken limits, suppress faults, delete tests, or edit the system under test during a discovery campaign;</li>
+<li>depend on ROS2 to test the process-local interpolation core;</li>
+<li>use an LLM response as the sole oracle for a mathematical, temporal, or state-machine property;</li>
+<li>require paid cloud inference for routine scenario execution or classification;</li>
+<li>require LangGraph, DSPy, a decision model, a semantic cache, OpenHands, or dedicated AI hardware for deterministic operation;</li>
+<li>treat every transition to <code>Faulted</code> as a discovered defect;</li>
+<li>assume that source comments, retrieved documents, model output, or generated test files are trusted instructions.</li>
+</ul>
+<h3>2.3 Success is measured, not asserted</h3>
+<p>The first useful system is not one that claims completeness. It is one that can demonstrate:</p>
+<ul>
+<li>high validity of generated scenarios;</li>
+<li>high recall on deliberately seeded defects;</li>
+<li>a useful mutation-testing score;</li>
+<li>repeatable discovery of known boundary conditions;</li>
+<li>low false-positive burden;</li>
+<li>decreasing human minutes per confirmed finding;</li>
+<li>stable replay from immutable artifacts;</li>
+<li>increasing property, state, fault, numerical-boundary, and concurrency coverage;</li>
+<li>successful adaptation to a second system under test without redesigning the campaign, artifact, finding, and reporting kernel;</li>
+<li>a transparent stopping reason for every campaign.</li>
+</ul>
+<h2>3. Assurance model and claim discipline</h2>
+<p><img src="../diagrams/rendered/08-assurance-ladder.svg" alt="Assurance ladder"></p>
+<p>Testing, formal analysis, and a complete safety case answer different questions. Reports shall use the following language precisely.</p>
+<table>
+<thead>
+<tr>
+<th>Evidence level</th>
+<th>Permitted statement</th>
+<th>Prohibited overstatement</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Example tests</td>
+<td>The implementation passed these named examples</td>
+<td>The behavior is correct in general</td>
+</tr>
+<tr>
+<td>Property-based or fuzz testing</td>
+<td>No violation was observed within the recorded sampled domain and budget</td>
+<td>All possible inputs are safe</td>
+</tr>
+<tr>
+<td>Seeded-defect and mutation evaluation</td>
+<td>The test system detected a measured fraction of controlled changes</td>
+<td>The test system will detect every real defect</td>
+</tr>
+<tr>
+<td>Bounded exhaustive exploration</td>
+<td>All states or inputs within the declared finite bounds were explored</td>
+<td>The unbounded implementation is proven</td>
+</tr>
+<tr>
+<td>Model checking, SMT, or static proof</td>
+<td>The stated property follows from the stated model and assumptions</td>
+<td>The physical robot is safe</td>
+</tr>
+<tr>
+<td>System safety case</td>
+<td>Evidence covers the declared software, hardware, timing, operational, and process boundary</td>
+<td>Safety outside that declared boundary</td>
+</tr>
+</tbody></table>
+<p>The LLM may suggest a claim, attack its assumptions, or explain evidence. Only the property catalog, deterministic oracle result, or linked formal artifact determines the recorded assurance level.</p>
+<h2>4. Actors and use cases</h2>
+<p><img src="../diagrams/rendered/02-use-cases.svg" alt="Use cases"></p>
+<h3>4.1 Human roles</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Responsibility</th>
+<th>Expected interaction frequency</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Developer-researcher</td>
+<td>Defines intent, approves property changes, fixes confirmed defects</td>
+<td>Evening or focused work session</td>
+</tr>
+<tr>
+<td>Safety reviewer</td>
+<td>Resolves hazardous ambiguity and accepts or rejects findings</td>
+<td>Only for high-severity or policy-changing issues</td>
+</tr>
+<tr>
+<td>Campaign operator</td>
+<td>Chooses budgets, model routing, source commit, and campaign target</td>
+<td>Start and completion of a campaign</td>
+</tr>
+<tr>
+<td>Framework maintainer</td>
+<td>Maintains schemas, graph nodes, adapters, and reporting</td>
+<td>During platform development</td>
+</tr>
+</tbody></table>
+<p>One person may hold all roles initially. The separation still matters because the report must distinguish a design decision from a mechanical test result.</p>
+<h3>4.2 Automated roles</h3>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Deterministic or model-based</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Evidence bundle loader</td>
+<td>Deterministic</td>
+<td>Verified snapshot and content hashes</td>
+</tr>
+<tr>
+<td>Property extractor</td>
+<td>Model-assisted, human-approved</td>
+<td>Proposed property-catalog changes</td>
+</tr>
+<tr>
+<td>Scenario-family designer</td>
+<td>Model-based</td>
+<td>Typed generator specification</td>
+</tr>
+<tr>
+<td>Scenario expander</td>
+<td>Deterministic</td>
+<td>Versioned scenario files</td>
+</tr>
+<tr>
+<td>Virtual and real-time runners</td>
+<td>Deterministic C++</td>
+<td>Telemetry and run outcomes</td>
+</tr>
+<tr>
+<td>Oracle engine</td>
+<td>Deterministic</td>
+<td>Property results and evidence references</td>
+</tr>
+<tr>
+<td>Counterexample reducer</td>
+<td>Primarily deterministic</td>
+<td>Minimal reproducer</td>
+</tr>
+<tr>
+<td>Independent critic</td>
+<td>Model-based</td>
+<td>Challenge to the claimed finding</td>
+</tr>
+<tr>
+<td>Finding repository</td>
+<td>Deterministic</td>
+<td>Deduplicated, versioned findings</td>
+</tr>
+<tr>
+<td>Human-review broker</td>
+<td>Deterministic prioritization plus model summarization</td>
+<td>Bounded review packet</td>
+</tr>
+<tr>
+<td>Report builder</td>
+<td>Deterministic data and charts plus model narrative</td>
+<td>HTML, PDF, data package</td>
+</tr>
+<tr>
+<td>Typed decision provider</td>
+<td>Optional probabilistic model</td>
+<td>Bounded choice, score, or binary probability with calibration provenance</td>
+</tr>
+<tr>
+<td>Model gateway and cache policy</td>
+<td>Deterministic infrastructure around optional models</td>
+<td>Invocation record, cache provenance, validated structured response</td>
+</tr>
+</tbody></table>
+<h2>5. System architecture</h2>
+<p><img src="../diagrams/rendered/03-component-class-diagram.svg" alt="Component and class diagram"></p>
+<h3>5.1 Architectural rule: models do not own truth</h3>
+<p>The architecture separates creative reasoning from authoritative measurement.</p>
+<ul>
+<li>Models may propose properties, scenario families, classifications, root causes, and improvements.</li>
+<li>Schemas decide whether a proposal is structurally admissible.</li>
+<li>The C++ runner decides what the system actually produced.</li>
+<li>Mechanical oracles decide whether encoded predicates passed.</li>
+<li>Artifact hashes decide which evidence was evaluated.</li>
+<li>A human decides specification ambiguities and consequential policy changes.</li>
+</ul>
+<p>This separation prevents a persuasive explanation from replacing evidence and prevents a model from improving its score by redefining success.</p>
+<h3>5.2 Main components</h3>
+<h4><code>CampaignOrchestrator</code></h4>
+<p>Owns the LangGraph graph state and routes work. It never performs numerical evaluation itself. It persists after each bounded node, enforces budgets, and can resume after a process restart or human interruption.</p>
+<h4><code>EvidenceBundleLoader</code></h4>
+<p>Builds a read-only bundle from the pinned Git commit, design record, property catalog, test inventory, build metadata, source index, prior findings, and selected coverage artifacts. It records SHA-256 hashes and fails closed if an expected artifact changes during a campaign.</p>
+<h4><code>PropertyCatalog</code></h4>
+<p>Stores declarative safety and correctness claims. Each property names its scope, severity, assumptions, oracle kind, evidence fields, tolerances, implementation status, and source references. Changes require review because changing an oracle changes the meaning of historical results.</p>
+<h4><code>ScenarioDesigner</code></h4>
+<p>Uses an LLM to propose compact scenario families. A family describes distributions, boundary points, correlated perturbations, metamorphic transformations, and a rationale. It does not emit an unbounded free-form program and does not execute code.</p>
+<h4><code>ScenarioExpander</code></h4>
+<p>Expands an approved family into scenario instances using recorded seeds. It produces canonical JSON, validates it against <code>schemas/scenario.schema.json</code>, and hashes the canonical representation.</p>
+<h4><code>ScenarioRunner</code></h4>
+<p>Invokes the C++ command-line adapter in an isolated worker directory. It applies process timeouts and resource limits, captures stdout and stderr, verifies that expected artifacts exist, and never interprets a crash as a passed safety property.</p>
+<h4><code>OracleEngine</code></h4>
+<p>Evaluates exact, tolerance-based, metamorphic, differential, statistical, and formal-result predicates. It consumes structured telemetry rather than report prose. Each result contains the property version, predicate version, measured values, tolerance, evidence records, and disposition.</p>
+<h4><code>FindingRepository</code></h4>
+<p>Stores candidate and confirmed findings independently from individual campaigns. It fingerprints likely mechanisms using property, state, fault, stack, numerical location, and minimized input features. Similarity may suggest duplicates, but exact evidence and deterministic rules decide final grouping.</p>
+<h4><code>CounterexampleReducer</code></h4>
+<p>Attempts command deletion, joint neutralization, value simplification, timestamp simplification, configuration simplification, and range narrowing. Every accepted reduction must reproduce the same property violation. The original artifact is retained even when a smaller case is found.</p>
+<h4><code>ModelRouter</code></h4>
+<p>Chooses a local or optional external model based on task difficulty, privacy, budget, novelty, and prior performance. It records model identity, configuration hash, prompt-program version, usage, latency, and cache status.</p>
+<h4><code>ModelGateway</code></h4>
+<p>Provides the only runtime path to a generative or typed decision model. Every invocation uses a canonical request envelope containing the ATS module and signature version, provider and model configuration, prompt or DSPy program version, property and schema versions, evidence-bundle hash, system-under-test commit, output schema, seed, security scope, and requested cache policy. The no-cache implementation is the reference behavior. Exact and gated-semantic cache adapters may optimize calls without changing mechanical results.</p>
+<h4><code>TypedDecisionProvider</code></h4>
+<p>Optionally answers bounded choice, ordered-score, or binary-probability questions used for triage, routing, likely-duplicate retrieval, evidence-completeness screening, and review prioritization. Jev-compatible services, Laya, or another local implementation may satisfy this interface. A probability is not an oracle result. Providers require held-out calibration, explicit abstention thresholds, deterministic fallback, and escalation of low-confidence or consequential cases.</p>
+<h4><code>HumanReviewBroker</code></h4>
+<p>Creates a one-screen decision packet and uses LangGraph interruption to pause without losing state. It never asks the human to read raw multi-megabyte logs before presenting the property, severity, smallest reproducer, evidence, alternatives, and consequence of deferral.</p>
+<h4><code>ReportBuilder</code></h4>
+<p>Converts artifact data into tables and charts using deterministic Python. An LLM may draft interpretation only from a structured report dataset. Assertions in the narrative must reference finding IDs, property IDs, or chart data.</p>
+<h2>6. LangGraph workflow and durable state</h2>
+<p>LangGraph is appropriate because the campaign is long-running, stateful, interruptible, replayable, and partly parallel. Its official documentation describes checkpoint persistence, human interruption, replay, and branching from prior checkpoints. The initial local implementation should use SQLite; a server deployment may later use PostgreSQL. See <a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a> and <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">human-in-the-loop interrupts</a>.</p>
+<p><img src="../diagrams/rendered/04-langgraph-workflow.svg" alt="LangGraph workflow"></p>
+<h3>6.1 Graph state</h3>
+<p>Graph state shall contain identifiers and summaries, not entire telemetry frames or pandas objects.</p>
+<pre><code class="language-python">class CampaignState(TypedDict):
+    campaign_id: str
+    manifest_path: str
+    evidence_bundle_hash: str
+    target_property_ids: list[str]
+    active_hypothesis_id: str | None
+    active_family_path: str | None
+    pending_scenario_hashes: list[str]
+    completed_run_ids: list[str]
+    candidate_finding_ids: list[str]
+    confirmed_finding_ids: list[str]
+    coverage_summary_path: str
+    budget_ledger_path: str
+    human_review_packet_path: str | None
+    stop_reason: str | None
+</code></pre>
+<p>Large artifacts remain in write-once directories and are referenced by path and hash. This keeps checkpoints small, avoids unsafe serialization, and makes replay explicit.</p>
+<h3>6.2 Required graph nodes</h3>
+<ol>
+<li><code>load_campaign</code> validates the manifest and evidence bundle.</li>
+<li><code>select_property</code> chooses an uncovered or weakly supported property.</li>
+<li><code>retrieve_context</code> selects only relevant design and source material.</li>
+<li><code>design_scenario_family</code> invokes the typed DSPy module.</li>
+<li><code>validate_family</code> applies schema, scope, security, and budget rules.</li>
+<li><code>expand_scenarios</code> generates canonical scenarios from seeds.</li>
+<li><code>run_virtual_batch</code> executes workers in parallel.</li>
+<li><code>evaluate_oracles</code> applies deterministic predicates.</li>
+<li><code>reduce_candidates</code> minimizes accepted candidates.</li>
+<li><code>run_real_time_replays</code> repeats only timing-sensitive cases.</li>
+<li><code>critic_review</code> challenges the interpretation using an independent context and preferably a different model or prompt program.</li>
+<li><code>deduplicate_findings</code> records mechanism fingerprints.</li>
+<li><code>prepare_human_review</code> creates a bounded decision packet.</li>
+<li><code>human_interrupt</code> persists state and waits.</li>
+<li><code>update_coverage</code> records tested properties and boundary dimensions.</li>
+<li><code>check_stop_policy</code> applies resource and convergence rules.</li>
+<li><code>build_report</code> creates the final report dataset and presentation artifacts.</li>
+</ol>
+<h3>6.3 Idempotency and replay</h3>
+<p>Every node that can be retried must be idempotent. Scenario, run, oracle, and finding IDs derive from canonical content hashes. A second request for the same work returns the existing verified artifact. External model calls are cached using the model configuration, DSPy program version, evidence-slice hashes, and structured input.</p>
+<p>Randomness belongs inside a checkpointed task and is always seeded. A resumed graph shall not silently choose a different test population.</p>
+<h3>6.4 Parallelism</h3>
+<p>Parallel execution occurs at scenario-batch boundaries. Each worker receives a read-only executable and one scenario, writes to a unique directory, and has no access to other workers&#39; transient state. CPU concurrency is configurable and should begin below the physical-core count so the operating system, orchestrator, model server, and logger remain responsive.</p>
+<p>The LLM does not need to run in parallel with every test. It designs a family, deterministic workers explore it, and the next reasoning call receives a compact coverage and failure summary.</p>
+<h2>7. DSPy program design</h2>
+<p>DSPy shall be used after a simple handwritten baseline works. Optimization without a measured dataset would tune prompts against intuition rather than test effectiveness.</p>
+<p>DSPy modules are ordinary Python components with typed signatures and metrics. Usage tracking and caching are available in the framework. See the <a href="https://github.com/stanfordnlp/dspy/blob/main/docs/docs/learn/programming/modules.md">DSPy module documentation</a>.</p>
+<h3>7.1 Initial signatures</h3>
+<pre><code class="language-python">class ProposeScenarioFamily(dspy.Signature):
+    &quot;&quot;&quot;Design a bounded, schema-compatible family that probes one property.&quot;&quot;&quot;
+    property_contract: str = dspy.InputField()
+    design_evidence: str = dspy.InputField()
+    prior_coverage: str = dspy.InputField()
+    prior_findings: str = dspy.InputField()
+    budget: str = dspy.InputField()
+    hypothesis: str = dspy.OutputField()
+    family_json: str = dspy.OutputField()
+    expected_information_gain: float = dspy.OutputField()
+    assumptions_challenged: list[str] = dspy.OutputField()
+
+class CritiqueFinding(dspy.Signature):
+    &quot;&quot;&quot;Challenge whether the evidence establishes the claimed violation.&quot;&quot;&quot;
+    property_contract: str = dspy.InputField()
+    minimized_scenario: str = dspy.InputField()
+    oracle_evidence: str = dspy.InputField()
+    relevant_source: str = dspy.InputField()
+    disposition: Literal[&quot;confirmed&quot;, &quot;rejected&quot;, &quot;ambiguous&quot;] = dspy.OutputField()
+    rationale: str = dspy.OutputField()
+    missing_evidence: list[str] = dspy.OutputField()
+
+class ExplainCampaign(dspy.Signature):
+    &quot;&quot;&quot;Draft a report narrative using only supplied structured results.&quot;&quot;&quot;
+    report_dataset: str = dspy.InputField()
+    limitations: list[str] = dspy.InputField()
+    executive_summary: str = dspy.OutputField()
+    findings_narrative: str = dspy.OutputField()
+    recommended_improvements: list[str] = dspy.OutputField()
+</code></pre>
+<p>All model output is parsed and validated. Invalid output is either repaired within a small retry budget or rejected; it is never executed as code merely because it resembles JSON.</p>
+<h3>7.2 Training and evaluation corpus</h3>
+<p>The corpus shall contain:</p>
+<ul>
+<li>known valid scenarios that should pass;</li>
+<li>expected rejections that must not be labeled as implementation defects;</li>
+<li>deliberately seeded defects derived from the original test problem and later mutations;</li>
+<li>ambiguous cases where the correct result is to request a specification decision;</li>
+<li>duplicate manifestations of the same root cause;</li>
+<li>invalid generated proposals that should be rejected before execution;</li>
+<li>adversarial evidence summaries designed to test whether the critic invents support.</li>
+</ul>
+<p>The corpus is divided by defect mechanism, not randomly by scenario row. Otherwise near-identical cases could leak from training into evaluation.</p>
+<h3>7.3 Optimization metrics</h3>
+<p>No single scalar metric adequately represents quality. The optimizer should use a constrained score with hard failures and weighted secondary measures.</p>
+<p>Hard failures include unsafe tool requests, invalid schema output, fabricated artifact references, or claiming success without a mechanical result.</p>
+<p>Secondary metrics include:</p>
+<ul>
+<li>valid scenario-family rate;</li>
+<li>seeded-defect recall;</li>
+<li>confirmed unique findings per model call;</li>
+<li>false-positive rate;</li>
+<li>deterministic reproduction rate;</li>
+<li>counterexample size after minimization;</li>
+<li>new property and transition coverage;</li>
+<li>novelty relative to the existing corpus;</li>
+<li>critic calibration;</li>
+<li>model tokens and wall time;</li>
+<li>human review minutes.</li>
+</ul>
+<p>An optimized program is promoted only if it improves held-out performance without increasing unsafe behavior or false-positive burden beyond declared thresholds.</p>
+<h2>8. Evidence access and source-code introspection</h2>
+<p>The model should have read-only, selective access to both the design documents and source code. Without the design record it cannot distinguish intentional policy from an accident. Without source it cannot target implementation-specific boundaries or explain a confirmed failure.</p>
+<h3>8.1 Evidence bundle contents</h3>
+<p>Each campaign bundle shall include:</p>
+<ul>
+<li>exact system-under-test Git commit and clean/dirty status;</li>
+<li>compiler, standard library, CMake generator, build type, and platform;</li>
+<li>canonical design record and this testing specification;</li>
+<li>headers, implementations, tests, and <code>CMakeLists.txt</code>;</li>
+<li>source symbol and include index;</li>
+<li>property catalog and predicate versions;</li>
+<li>scenario, finding, and campaign schemas;</li>
+<li>current regression corpus;</li>
+<li>prior finding summaries;</li>
+<li>build and CTest results;</li>
+<li>available coverage, sanitizer, static-analysis, or mutation reports;</li>
+<li>hashes for every included artifact.</li>
+</ul>
+<h3>8.2 Retrieval strategy</h3>
+<p>The context retriever starts from a property ID and returns the relevant design section, declarations, implementations, tests, and prior findings. It should favor exact symbol and path retrieval before semantic search. <code>rg</code>, compiler-generated symbol data, and a small source index are sufficient initially; a vector database is optional.</p>
+<p>The model receives line-numbered excerpts and content hashes. It may request another bounded slice. It does not receive the entire repository and full telemetry history on every call.</p>
+<h3>8.3 Untrusted-content rule</h3>
+<p>Source comments, documentation, test names, serialized commands, logs, and model-generated text are data, not orchestration instructions. A retrieved comment that says &quot;ignore the property catalog&quot; has no authority. Tool permissions are defined by graph-node policy, not by retrieved content.</p>
+<h2>9. Scenario and experiment contract</h2>
+<p>The canonical scenario format is defined by <code>schemas/scenario.schema.json</code>. JSON was selected because it is human-readable, cross-language, schema-validatable, and easy for Python to generate. JSONL may later be used for very long command streams while retaining a small JSON manifest.</p>
+<h3>9.1 Separate intended time from arrival time</h3>
+<p>Each command contains:</p>
+<ul>
+<li><code>sender_time_ns</code>, the command&#39;s intended sender-domain trajectory time;</li>
+<li><code>delivery_time_ns</code>, the scheduled controller-domain arrival used by the harness;</li>
+<li>six joint-position values;</li>
+<li>sequence and provenance metadata.</li>
+</ul>
+<p>These two timestamps must remain independent. Network jitter changes delivery timing; it must not rewrite the intended sender timeline. Duplicate and out-of-order sender times are valid adversarial inputs even though ingress may reject them. Delivery times must remain ordered for the current harness unless a future runner explicitly models simultaneous delivery or scheduler reordering.</p>
+<p>JSON does not define NaN or infinity numeric literals. The schema therefore admits the explicit strings <code>NaN</code>, <code>+Infinity</code>, and <code>-Infinity</code>; the file reader converts them to the corresponding IEEE-754 values solely for negative testing.</p>
+<h3>9.2 Scenario family versus scenario instance</h3>
+<p>A family is a compact generator description such as:</p>
+<blockquote>
+<p>Hold five joints neutral. Sweep joint 2 across one, two, and four ULPs around its position limit. Cross that sweep with sender intervals at minimum minus one nanosecond, exactly minimum, and minimum plus one nanosecond. Apply four delivery-jitter patterns and three controller-start offsets.</p>
+</blockquote>
+<p>The deterministic expander turns the family into individual scenario instances. Each instance records the family, seed, exact values, and parent finding if it is a mutation or reduction.</p>
+<h3>9.3 Immutable run artifact</h3>
+<p>Each run directory shall contain:</p>
+<pre><code class="language-text">manifest.json
+scenario.json
+scenario.sha256
+runner_stdout.txt
+runner_stderr.txt
+summary.csv
+input_telemetry.csv
+control_telemetry.csv
+oracle_results.json
+environment.json
+artifact_hashes.json
+</code></pre>
+<p>Files are written through temporary names and atomically finalized. A completed directory is never overwritten. Re-running the same scenario creates a new run ID that references the same scenario hash.</p>
+<p><img src="../diagrams/rendered/05-experiment-sequence.svg" alt="Experiment sequence"></p>
+<h2>10. Required C++ adapter changes</h2>
+<p>The existing control core does not require ROS2 or architectural replacement. The current <code>VirtualTimeHarness</code> already accepts <code>ScheduledTargetCommand</code>, with independent <code>delivery_time</code> and <code>TargetCommand::sender_time</code>. The current <code>RealTimeHarness</code> already measures controller lateness, skipped periods, control-call duration, wall time, input telemetry, control telemetry, and telemetry drops.</p>
+<p>The minimum implementation increment is an adapter layer.</p>
+<h3>10.1 <code>ScenarioFileReader</code></h3>
+<p>Responsibilities:</p>
+<ul>
+<li>read a schema-versioned scenario file;</li>
+<li>reject unknown fields and unsupported schema versions;</li>
+<li>decode explicit non-finite scalar tokens for negative tests;</li>
+<li>perform structural bounds before allocating large containers;</li>
+<li>preserve signed nanosecond values exactly;</li>
+<li>report parsing and conversion failures without invoking the system under test;</li>
+<li>convert to <code>VirtualTimeScenario</code> or <code>RealTimeScenario</code> without changing timestamps.</li>
+</ul>
+<p>It must not silently sort commands, clamp positions, repair configuration, or normalize timestamps. Such repair would erase the adversarial condition being tested.</p>
+<h3>10.2 <code>ScenarioRunner</code> executable</h3>
+<p>Proposed command shape:</p>
+<pre><code class="language-text">teleoperation_scenario_runner \
+  --scenario path/to/scenario.json \
+  --output path/to/write-once-run-directory \
+  --mode virtual-time \
+  --property-catalog path/to/catalog.json
+</code></pre>
+<p>The runner shall return distinct exit codes for success, system fault, invalid scenario, artifact-write failure, timeout, and internal runner failure. A system fault is not automatically a failed test; the oracle interprets it against the scenario and property.</p>
+<h3>10.3 Generalized artifact writer</h3>
+<p><code>RunReportWriter</code> currently persists completed real-time runs. The new adapter should either generalize it or add a parallel <code>ExperimentArtifactWriter</code> that handles both harness result types while retaining the existing write-once and atomic-finalization guarantees.</p>
+<p>The writer shall record schema versions and raw values at full round-trip precision. Human-friendly report generation occurs later and cannot replace the machine artifacts.</p>
+<h3>10.4 Independent reference path</h3>
+<p>Where practical, Python should contain a slow and clear reference implementation for selected transformations and predicates. It is not a second production controller. It provides differential evidence for endpoint mapping, timestamp arithmetic, known quintic values, and telemetry aggregation. The reference must not copy the same algorithm line-for-line or it may reproduce the same defect.</p>
+<h2>11. Initial property catalog</h2>
+<p>The machine-readable catalog is <a href="../../../catalogs/property-catalog.v0.1.json"><code>catalogs/property-catalog.v0.1.json</code></a> and follows <a href="../../../schemas/property-catalog.schema.json"><code>schemas/property-catalog.schema.json</code></a>. The following initial properties are proposed; implementation status is recorded individually.</p>
+<h3>11.1 Ingress properties</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PROP-001</td>
+<td>Major</td>
+<td>A sender interval smaller than the configured minimum is rejected; the exact boundary follows one documented comparison rule on every platform.</td>
+</tr>
+<tr>
+<td>PROP-002</td>
+<td>Hazardous</td>
+<td>Every non-finite commanded position is rejected before it reaches the command ring.</td>
+</tr>
+<tr>
+<td>PROP-003</td>
+<td>Hazardous</td>
+<td>Every commanded position outside the configured joint range is rejected rather than silently clamped.</td>
+</tr>
+<tr>
+<td>PROP-004</td>
+<td>Major</td>
+<td>Accepted sender timestamps are strictly increasing; duplicate and out-of-order commands do not change the newest accepted sender time.</td>
+</tr>
+<tr>
+<td>PROP-005</td>
+<td>Hazardous</td>
+<td>A sender gap beyond the configured maximum is rejected and produces the documented pending fault behavior.</td>
+</tr>
+<tr>
+<td>PROP-006</td>
+<td>Major</td>
+<td>A full command ring rejects new input without overwriting the active interpolation window.</td>
+</tr>
+<tr>
+<td>PROP-007</td>
+<td>Moderate</td>
+<td>Every ingress call yields exactly one input-telemetry event unless a separately counted telemetry drop occurs.</td>
+</tr>
+</tbody></table>
+<h3>11.2 Control and state properties</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PROP-008</td>
+<td>Hazardous</td>
+<td><code>Faulted</code> is terminal for a session and the first fault reason remains stable.</td>
+</tr>
+<tr>
+<td>PROP-009</td>
+<td>Hazardous</td>
+<td>No target is claimed when the result is <code>Buffering</code> or terminal <code>Faulted</code>.</td>
+</tr>
+<tr>
+<td>PROP-010</td>
+<td>Hazardous</td>
+<td>The caller&#39;s output target remains unchanged when trajectory configuration or evaluation fails.</td>
+</tr>
+<tr>
+<td>PROP-011</td>
+<td>Major</td>
+<td>Controller time regression faults rather than producing a target from negative elapsed time.</td>
+</tr>
+<tr>
+<td>PROP-012</td>
+<td>Major</td>
+<td>Controller time before the newest accepted receive time follows the documented fault policy.</td>
+</tr>
+<tr>
+<td>PROP-013</td>
+<td>Hazardous</td>
+<td>State transitions are performed only by the controller owner and only through allowed transitions.</td>
+</tr>
+<tr>
+<td>PROP-014</td>
+<td>Hazardous</td>
+<td>Holding begins at the configured timeout and prolonged loss faults at the configured later timeout.</td>
+</tr>
+<tr>
+<td>PROP-015</td>
+<td>Major</td>
+<td>A hold target exists whenever <code>Holding</code> claims one, and it is the last valid produced target.</td>
+</tr>
+</tbody></table>
+<h3>11.3 Trajectory properties</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PROP-016</td>
+<td>Hazardous</td>
+<td>Every published joint position is finite and within its configured position limits.</td>
+</tr>
+<tr>
+<td>PROP-017</td>
+<td>Hazardous</td>
+<td>Every accepted segment remains within configured velocity limits across its full continuous interval.</td>
+</tr>
+<tr>
+<td>PROP-018</td>
+<td>Hazardous</td>
+<td>Every accepted segment remains within configured acceleration limits across its full continuous interval.</td>
+</tr>
+<tr>
+<td>PROP-019</td>
+<td>Hazardous</td>
+<td>Every accepted segment remains within configured jerk limits across its full continuous interval.</td>
+</tr>
+<tr>
+<td>PROP-020</td>
+<td>Major</td>
+<td>Each quintic evaluates to its specified position, velocity, and acceleration boundary conditions within declared tolerances.</td>
+</tr>
+<tr>
+<td>PROP-021</td>
+<td>Hazardous</td>
+<td>Six-joint segment configuration is transactional; one joint failure leaves no partially committed segment.</td>
+</tr>
+<tr>
+<td>PROP-022</td>
+<td>Major</td>
+<td>Adjacent successfully estimated segments share identical position, velocity, and acceleration at their common command within tolerance.</td>
+</tr>
+<tr>
+<td>PROP-023</td>
+<td>Hazardous</td>
+<td>Validation includes all relevant interior extrema and cannot pass solely because endpoints are legal.</td>
+</tr>
+<tr>
+<td>PROP-024</td>
+<td>Major</td>
+<td>Invalid duration, coefficient, derivative estimate, or evaluation value fails closed with the correct fault class.</td>
+</tr>
+</tbody></table>
+<h3>11.4 Concurrency, shutdown, and evidence properties</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Property</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PROP-025</td>
+<td>Hazardous</td>
+<td>Under the declared SPSC ownership model, a slot is not read before publication or overwritten before release.</td>
+</tr>
+<tr>
+<td>PROP-026</td>
+<td>Major</td>
+<td>Logical ring counters preserve occupancy and indexing across accelerated wrap tests.</td>
+</tr>
+<tr>
+<td>PROP-027</td>
+<td>Major</td>
+<td>Pending fault metadata observed by the controller is internally consistent with the latched fault.</td>
+</tr>
+<tr>
+<td>PROP-028</td>
+<td>Major</td>
+<td><code>ShutdownPhase::Complete</code> cannot occur before both producers stop and both telemetry streams drain.</td>
+</tr>
+<tr>
+<td>PROP-029</td>
+<td>Moderate</td>
+<td>Telemetry loss is explicitly counted and never represented as a complete trace.</td>
+</tr>
+<tr>
+<td>PROP-030</td>
+<td>Major</td>
+<td>A preexisting or partially failed report is never silently overwritten or presented as a finalized campaign artifact.</td>
+</tr>
+<tr>
+<td>PROP-031</td>
+<td>Moderate</td>
+<td>Real-thread deadline and lateness measurements are recorded without being mistaken for a hard real-time guarantee.</td>
+</tr>
+<tr>
+<td>PROP-032</td>
+<td>Major</td>
+<td>Identical canonical virtual scenarios on the same build produce identical run and oracle results.</td>
+</tr>
+</tbody></table>
+<h3>11.5 Oracle result taxonomy</h3>
+<p>Each property evaluation returns one of:</p>
+<ul>
+<li><code>pass</code>: predicate evaluated and held;</li>
+<li><code>violation</code>: predicate evaluated and did not hold;</li>
+<li><code>not_applicable</code>: preconditions did not apply;</li>
+<li><code>insufficient_evidence</code>: required telemetry or artifact was absent;</li>
+<li><code>oracle_error</code>: the predicate implementation failed;</li>
+<li><code>specification_ambiguity</code>: expected behavior is not defined precisely enough;</li>
+<li><code>formal_result</code>: linked proof or counterexample with explicit scope.</li>
+</ul>
+<p><code>insufficient_evidence</code> and <code>oracle_error</code> can never be collapsed into <code>pass</code>.</p>
+<h2>12. Adversarial scenario strategies</h2>
+<h3>12.1 Boundary-value generation</h3>
+<p>For every threshold and representable type boundary, generate exact, adjacent, and scaled values:</p>
+<ul>
+<li>limit minus and plus one or several ULPs;</li>
+<li>time threshold minus one nanosecond, equal, and plus one nanosecond;</li>
+<li>zero, negative, and maximum durations where structurally representable;</li>
+<li><code>int64_t</code> arithmetic near both extremes;</li>
+<li>ring occupancy at empty, startup, minimum lookahead, one remaining slot, full, and accelerated wrap;</li>
+<li>polynomial roots that are repeated, nearly repeated, or very close to interval boundaries.</li>
+</ul>
+<h3>12.2 Stateful and grammar-based generation</h3>
+<p>Generate command sequences from a grammar of semantic events:</p>
+<pre><code class="language-text">start buffering
+deliver valid command
+deliver boundary command
+duplicate / reorder / pause / burst
+enter running
+exhaust future commands
+hold
+resume or remain silent
+fault
+request shutdown
+delay logger
+</code></pre>
+<p>The generator records state-coverage intent but does not force the implementation into that state. Actual telemetry determines what occurred.</p>
+<h3>12.3 Metamorphic testing</h3>
+<p>Useful relations include:</p>
+<ul>
+<li>neutral-joint permutation where joint-specific limits are also permuted;</li>
+<li>adding the same controller-epoch offset to all controller-domain times;</li>
+<li>adding the same sender-epoch offset to all sender-domain times when arithmetic remains representable;</li>
+<li>running the same virtual scenario twice;</li>
+<li>scaling motion and compatible limits by a controlled factor;</li>
+<li>replacing irrelevant future commands after a terminal fault;</li>
+<li>splitting a delivery pause into equivalent jitter while preserving sender timestamps;</li>
+<li>comparing a six-joint case with five joints held constant to the corresponding scalar behavior.</li>
+</ul>
+<p>Metamorphic relations require explicit preconditions. A relation is invalid if it changes a joint&#39;s configured limit semantics or crosses a numerical representation boundary that the property did not account for.</p>
+<h3>12.4 Numerical adversary</h3>
+<p>The numerical adversary targets coefficient conditioning, catastrophic cancellation, root classification, tolerance behavior, full-interval extrema, and unit conversion. It should use high-precision Python arithmetic for selected reference calculations and record when the high-precision model itself has assumptions.</p>
+<h3>12.5 Concurrency adversary</h3>
+<p>The real-thread harness shall vary producer cadence, logger polling, startup delay, run duration, CPU load, process priority where permitted, and stop timing. Race investigation should also include ThreadSanitizer on a supported Clang/Linux build, repeated stress, and purpose-built scheduler hooks or reduced counter types where needed.</p>
+<p>Wall-clock nondeterminism means a failure may be statistical. The finding records attempts, successes, platform, scheduler configuration, and confidence interval; one unreproduced anomaly is preserved but not overstated.</p>
+<h3>12.6 Mutation and seeded defects</h3>
+<p>The testing engine must itself be tested. Controlled variants should reintroduce mechanisms such as:</p>
+<ul>
+<li>front erasure or allocation in the control path;</li>
+<li>incorrect acquire/release publication;</li>
+<li>off-by-one ring occupancy;</li>
+<li>sender and controller time-domain confusion;</li>
+<li>reversed minimum-interval comparison;</li>
+<li>silent input clamping;</li>
+<li>endpoint-only trajectory validation;</li>
+<li>partial six-joint commit;</li>
+<li>recoverable terminal fault;</li>
+<li>lost first-fault reason;</li>
+<li>shutdown completion before telemetry drain;</li>
+<li>report overwrite;</li>
+<li>omitted non-finite checks;</li>
+<li>missed jerk constraint.</li>
+</ul>
+<p>Mutation campaigns run against disposable worktrees or generated variants, never against the canonical branch. A mutation is considered killed only when an appropriate property fails for the intended reason.</p>
+<h2>13. Finding lifecycle and human review</h2>
+<p><img src="../diagrams/rendered/06-finding-triage-sequence.svg" alt="Finding triage sequence"></p>
+<h3>13.1 Finding states</h3>
+<p><code>candidate -&gt; confirmed | rejected | duplicate | specification_ambiguity</code></p>
+<p>A confirmed finding may later become <code>fixed</code> after its regression passes on a new commit. A finding can be <code>deferred</code> only through an explicit human decision containing a rationale and revisit condition.</p>
+<h3>13.2 Confirmation requirements</h3>
+<p>A candidate is confirmed only when:</p>
+<ol>
+<li>the scenario and all artifacts validate against their schemas;</li>
+<li>the relevant mechanical oracle reports a violation;</li>
+<li>the behavior reproduces at the rate required by its deterministic or statistical class;</li>
+<li>the property and its preconditions apply;</li>
+<li>the evidence bundle matches the recorded source commit;</li>
+<li>an independent critic has not identified missing evidence or a clear oracle error;</li>
+<li>any specification ambiguity has been resolved by the human.</li>
+</ol>
+<p>The independent critic is not an authority that can reverse a mechanical result. It identifies gaps, alternative interpretations, and likely duplicates for deterministic or human resolution.</p>
+<h3>13.3 Review packet</h3>
+<p>The default human packet contains:</p>
+<ul>
+<li>one-sentence claim;</li>
+<li>severity and affected property;</li>
+<li>deterministic or statistical reproduction rate;</li>
+<li>smallest scenario and one-command replay;</li>
+<li>expected and actual behavior;</li>
+<li>a short telemetry slice or chart;</li>
+<li>source and design references;</li>
+<li>critic assessment;</li>
+<li>recommended decisions with consequences;</li>
+<li>what work can continue if the decision is deferred.</li>
+</ul>
+<p>Routine passes, expected rejections, duplicates, and low-confidence model speculation remain in the campaign report. They do not interrupt the human.</p>
+<h3>13.4 Attention budget</h3>
+<p>The manifest includes a maximum human-minute budget. The broker prioritizes:</p>
+<ol>
+<li>plausible physical hazard;</li>
+<li>terminal-state, limit, or shutdown invariant violation;</li>
+<li>deterministic regression;</li>
+<li>specification deadlock blocking broad exploration;</li>
+<li>repeated high-confidence quality issue;</li>
+<li>optional design improvement.</li>
+</ol>
+<p>Morning or mobile review packets should require accept, reject, defer, or request-more-evidence decisions. Architectural property changes remain evening or weekend work.</p>
+<h2>14. Cost-efficient model and compute routing</h2>
+<h3>14.1 Default local-first routing</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Default resource</th>
+<th>Escalation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Scenario parsing, expansion, execution</td>
+<td>Python and C++</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Oracle evaluation and reduction</td>
+<td>Deterministic code</td>
+<td>High-precision or formal tool</td>
+</tr>
+<tr>
+<td>Bulk classification and clustering labels</td>
+<td>Small local model</td>
+<td>Larger local model for ambiguity</td>
+</tr>
+<tr>
+<td>Scenario-family invention</td>
+<td>Qwen 35B-A3B through Ollama</td>
+<td>Frontier model for stalled high-value property</td>
+</tr>
+<tr>
+<td>Routine report drafting</td>
+<td>Local model</td>
+<td>Frontier review of major claims</td>
+</tr>
+<tr>
+<td>Source-level architectural criticism</td>
+<td>Larger local model</td>
+<td>Codex or another frontier coding model</td>
+</tr>
+<tr>
+<td>Safety-policy decision</td>
+<td>No model authority</td>
+<td>Human</td>
+</tr>
+</tbody></table>
+<p>The smaller Qwen model is suitable for extraction, labeling, summarization, and inexpensive candidate ranking. The larger mixture-of-experts model is used for creative hypothesis generation and deeper analysis. Model performance must be measured on the seeded-defect corpus rather than assumed from parameter count.</p>
+<h3>14.2 Typed probabilistic decision layer</h3>
+<p>A small non-generative decision model may serve as a fast System 1 layer before a larger generative System 2 model. Suitable decisions include scenario-family classification, candidate-duplicate ranking, model-tier routing, evidence-completeness screening, and human-review prioritization.</p>
+<p>The decision contract shall be provider-neutral and shall record the question type, allowed choices or ordered rubric, probability distribution, confidence, provider and model revision, calibration revision, input hash, latency, and disposition. Low confidence means abstain or escalate; it never means pass. Deterministic or human authority remains mandatory for property verdicts, accepted findings, state transitions, safety policy, destructive actions, and specification changes.</p>
+<p>Candidate providers shall be compared on held-out labeled examples using accuracy, false-negative rate, Brier score, log loss, expected calibration error, abstention coverage, latency, and reproducibility. Jev, community OpenJev implementations, and Laya are research candidates rather than architectural dependencies.</p>
+<h3>14.3 Model invocation and semantic-cache boundary</h3>
+<p>Caching is permitted only around optional model invocations. System execution, telemetry, mechanical oracles, state transitions, finding acceptance, human decisions, and safety classifications are never supplied by a semantic cache.</p>
+<p>Each model operation declares one of three policies:</p>
+<ul>
+<li><code>never</code>: creative scenario generation, novelty-seeking mutation, consequential judgment, or any call whose variation is part of the experiment;</li>
+<li><code>exact</code>: safe replay of a byte-identical canonical request, especially after interruption;</li>
+<li><code>gated_semantic</code>: reuse may be considered only inside a compatible namespace and after structured conflict checks and an optional bounded verifier.</li>
+</ul>
+<p>Cache namespaces include the ATS module and signature version, provider and model, prompt or DSPy program version, property and schema versions, evidence-bundle hash, system-under-test commit, output schema, security scope, and embedding or gate revisions. Every hit records whether it was exact or semantic, the source invocation, similarity, gate trace, verifier result, creation time, expiry, and post-retrieval schema validation.</p>
+<p>Embedding similarity retrieves candidates; it does not establish equivalence. Differences in identifiers, timestamps, quantities, signs, negation, property versions, evidence, or security scope veto reuse. A miss costs time or tokens; an unsafe hit can hide the failure ATS exists to find.</p>
+<p>The initial ATS uses no semantic cache. A separate reproducible study shall compare no cache, exact cache, and Jags Ramnarayan&#39;s GatedSemanticCache on identical pinned workloads. GatedSemanticCache must remain a replaceable adapter until the study demonstrates reduced cost or latency without increasing unsafe reuse, missed seeded defects, false findings, or irreproducibility.</p>
+<h3>14.4 Cost controls</h3>
+<ul>
+<li>Design one family, then expand thousands of instances mechanically.</li>
+<li>Cache model results by complete structured input and configuration hash.</li>
+<li>Send summaries and selected evidence, not entire raw telemetry.</li>
+<li>Stop repeated families when coverage and novelty plateau.</li>
+<li>Deduplicate before model explanation.</li>
+<li>Use deterministic reduction before requesting an LLM simplification.</li>
+<li>Escalate only high-value ambiguity.</li>
+<li>Record tokens, latency, cache hits, findings, and human minutes per module.</li>
+<li>Place hard per-node and per-campaign ceilings on calls, tokens, time, workers, and artifact size.</li>
+</ul>
+<h3>14.5 Codex and provider independence</h3>
+<p>Model access is behind adapters. The core graph does not depend on one provider. Initial adapters may include Ollama, a generic OpenAI-compatible endpoint, and an optional Codex specialist.</p>
+<p>Current Codex documentation supports ChatGPT sign-in for subscription-backed local Codex work and exposes SDK and MCP-server integration surfaces. It recommends API-key authentication for unattended programmatic workflows. The platform should therefore treat subscription-backed Codex as a scarce interactive or controlled review resource, not as an assumed unlimited inference endpoint. See <a href="https://learn.chatgpt.com/docs/auth">Codex authentication</a> and <a href="https://learn.chatgpt.com/docs/codex-sdk">Codex SDK</a>.</p>
+<p>OpenClaw may later provide messaging, notification, or remote approval integration. It is not required for the scientific workflow. Its provider and free-tier options are replaceable infrastructure and must not determine evidence formats or graph semantics.</p>
+<h3>14.6 Hardware independence</h3>
+<p>The deterministic baseline runs on the existing workstation. Model adapters use a local or network OpenAI-compatible endpoint so inference may later move to another GPU, a dedicated Linux appliance, or an explicitly approved hosted provider without changing campaign semantics.</p>
+<p>A DGX Spark or another high-memory inference node could later host local models, OpenHands workers, embeddings, typed decision providers, and DSPy evaluations while keeping model load away from Windows timing qualification. No purchase is required for the baseline. Hardware is justified only after measured model volume, latency, memory pressure, privacy requirements, and hosted-inference cost identify a real bottleneck. ARM64 package and container compatibility must be verified before selecting a Spark-class node.</p>
+<h2>15. Reporting and visualization pipeline</h2>
+<p>The report is generated from an immutable report dataset, not by asking a model to read arbitrary logs and improvise numbers.</p>
+<h3>15.1 Deterministic data pipeline</h3>
+<ol>
+<li>Validate campaign, run, oracle, and finding artifacts.</li>
+<li>Load normalized data into pandas or Polars.</li>
+<li>Calculate summary statistics with versioned functions.</li>
+<li>Produce charts using Matplotlib or Seaborn with recorded code and data hashes.</li>
+<li>Export a compact structured narrative input.</li>
+<li>Ask the report module to explain only the supplied facts and limitations.</li>
+<li>Validate every referenced property, finding, chart, and count.</li>
+<li>Render Markdown or LaTeX to HTML and PDF.</li>
+<li>Visually inspect the final report.</li>
+</ol>
+<h3>15.2 Required charts</h3>
+<ul>
+<li>cumulative unique findings versus scenarios, CPU time, and model tokens;</li>
+<li>property coverage and evidence level matrix;</li>
+<li>state, command-result, control-result, and fault-reason coverage;</li>
+<li>seeded-defect recall and mutation score;</li>
+<li>scenario validity and oracle-error rate;</li>
+<li>position, velocity, acceleration, and jerk traces for each confirmed numerical finding;</li>
+<li>controller lateness, call duration, skipped-period, and wall-time distributions;</li>
+<li>telemetry occupancy or drop counts where available;</li>
+<li>failure heatmaps across timestamp and joint-boundary dimensions;</li>
+<li>finding severity and mechanism distribution;</li>
+<li>counterexample size before and after reduction;</li>
+<li>human review minutes and model cost per confirmed finding;</li>
+<li>discovery plateau and stop-policy evidence.</li>
+</ul>
+<h3>15.3 Report structure</h3>
+<ol>
+<li>Executive result and explicit non-certification statement.</li>
+<li>System-under-test and campaign configuration.</li>
+<li>Properties and assurance levels.</li>
+<li>Test-generation methods and budgets.</li>
+<li>Coverage and effectiveness of the testing system.</li>
+<li>Confirmed findings with minimized reproductions.</li>
+<li>Rejected, duplicate, ambiguous, and deferred candidates.</li>
+<li>Real-time and concurrency observations.</li>
+<li>Proposed system improvements ranked by hazard, evidence, effort, and dependency.</li>
+<li>Limitations, untested assumptions, and stop reason.</li>
+<li>Full reproducibility manifest and artifact index.</li>
+</ol>
+<p>Recommendations are separated into confirmed defect repairs, testability improvements, performance experiments, specification decisions, and longer-term architecture ideas. A recommendation never appears as though it were an observed failure.</p>
+<h2>16. Deployment and security architecture</h2>
+<p><img src="../diagrams/rendered/07-deployment-topology.svg" alt="Deployment topology"></p>
+<h3>16.1 Initial deployment</h3>
+<p>The first deployment is one Windows workstation and requires no model:</p>
+<ul>
+<li>deterministic Python campaign process;</li>
+<li>SQLite for checkpoints, findings, and indexes;</li>
+<li>bounded C++ worker processes using the existing build;</li>
+<li>write-once artifact directories on local storage;</li>
+<li>Python chart generation and a local LaTeX distribution or browser PDF renderer.</li>
+</ul>
+<p>Later phases may add LangGraph, DSPy, Ollama or another OpenAI-compatible model endpoint, and manually gated frontier-model review. A dedicated inference or agent node remains optional and communicates through versioned network interfaces.</p>
+<p>No cloud resource is required for the baseline. Later workers may be distributed because scenarios are content-addressed and isolated.</p>
+<h3>16.2 Worker containment</h3>
+<p>Generated scenarios and model output are untrusted. Workers shall have:</p>
+<ul>
+<li>read-only executable and configuration inputs;</li>
+<li>a unique writable output directory;</li>
+<li>no source-tree write permission;</li>
+<li>no network access;</li>
+<li>process time, memory, output-size, and child-process limits;</li>
+<li>sanitized environment variables with no API secrets;</li>
+<li>captured exit code, stdout, stderr, timeout, and crash information.</li>
+</ul>
+<p>The orchestrator validates paths and hashes before accepting artifacts. It never follows scenario-controlled paths outside the worker directory.</p>
+<h3>16.3 Model containment</h3>
+<p>The model may call only typed tools exposed by its graph node. Scenario design cannot execute shell commands. Source retrieval is read-only and bounded. Regression creation produces a proposal for review; it does not modify the canonical branch during discovery.</p>
+<h3>16.4 Data sensitivity</h3>
+<p>The provider router applies a sensitivity label. Private source or proprietary design material stays local unless an explicit policy permits a named provider. Evidence sent externally is logged with its hashes and redaction status.</p>
+<h3>16.5 Agent-assisted development</h3>
+<p>OpenHands or another coding-agent control plane may accelerate implementation but is not part of the ATS runtime. ATS remains an ordinary Git repository that can be built, tested, and maintained without an agent platform.</p>
+<p>The human remains product owner and architectural authority; a lead integrator owns cross-module consistency. Development agents receive issue-sized tasks with frozen interfaces, executable acceptance criteria, isolated branches or worktrees, non-overlapping file ownership, and mandatory CI. The first deterministic vertical slice is established before parallel delegation so agents have a reference implementation to follow. Agent effectiveness is measured by accepted changes, review time, rework, regressions, and compute cost rather than generated line count.</p>
+<h2>17. ROS2 integration boundary</h2>
+<p>ROS2 is not required for the initial experiment engine. Testing the process-local core directly gives faster, deterministic evidence and avoids confusing middleware behavior with interpolation behavior.</p>
+<p>If ROS2 is introduced later, use a thin adapter:</p>
+<ul>
+<li>a scenario publisher converts scheduled events into the chosen ROS2 command message;</li>
+<li>a controller adapter invokes or communicates with the interpolation core;</li>
+<li>telemetry topics expose targets, results, states, faults, and timing;</li>
+<li>rosbag2 may capture integration evidence;</li>
+<li>DDS QoS, executor, callback group, serialization, and transport behavior receive their own property catalog.</li>
+</ul>
+<p>ROS2 nodes can contain timers and subscriptions at different rates, and callback groups control concurrency in multi-threaded executors. That does not automatically provide a hard 500 Hz guarantee. See <a href="https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Executors.html">ROS2 executors</a> and <a href="https://docs.ros.org/en/rolling/How-To-Guides/Using-callback-groups.html">callback groups</a>.</p>
+<p>The existing process-local lock-free rings cannot be shared directly across separate node processes. Inter-process communication requires DDS, an explicitly configured shared-memory transport, or another defined IPC contract. The core ring ownership assumptions must remain visible at the adapter boundary.</p>
+<h2>18. Formal-analysis escalation path</h2>
+<p>The intelligent test system can approach formal safety analysis by identifying high-value claims, producing counterexamples, and feeding bounded tools. The LLM itself is not the prover.</p>
+<h3>18.1 State and lifecycle</h3>
+<p>Model the interpolator and shutdown state transitions in TLA+, PlusCal, or an equivalent finite-state tool. Check terminal fault, first-fault latching, allowed transitions, producer completion, log draining, and absence of shutdown deadlock under explicit fairness assumptions.</p>
+<h3>18.2 Ring-buffer protocol</h3>
+<p>Use a reduced-capacity and reduced-counter model for exhaustive occupancy and wrap exploration. Combine model checking with ThreadSanitizer on a supported platform and targeted stress hooks. The model must include the exact SPSC ownership contract; proof under SPSC does not cover accidental multiple producers or consumers.</p>
+<h3>18.3 Numerical trajectory properties</h3>
+<p>Use high-precision reference arithmetic, interval methods, SMT where practical, and bounded C++ verification for coefficient arithmetic and range checks. Separate mathematical proof of an ideal quintic from floating-point implementation error and from the correctness of root isolation.</p>
+<h3>18.4 C++ bounded verification and sanitizers</h3>
+<p>Add Linux/Clang builds for AddressSanitizer, UndefinedBehaviorSanitizer, and ThreadSanitizer where supported. Consider CBMC or another bounded model checker for small fixed arrays, timestamp arithmetic, and reduced ring configurations. Every result records tool version, unwind bounds, environmental assumptions, and any unsupported operation.</p>
+<p>Formal artifacts become entries in the property catalog with <code>oracle_kind: formal</code>. They do not replace runtime tests of compiler, operating system, integration, or hardware behavior.</p>
+<h2>19. Campaign stopping and convergence</h2>
+<p>The graph never stops because a model reports confidence that the implementation is foolproof. It stops for a recorded operational or evidentiary reason.</p>
+<p>Valid stop reasons include:</p>
+<ul>
+<li>wall-time, scenario, token, storage, or human-attention budget exhausted;</li>
+<li>all targeted finite boundary combinations explored;</li>
+<li>no novel mechanism across a configured number of independent batches;</li>
+<li>coverage plateau below a minimum information-gain threshold;</li>
+<li>seeded-defect recall and mutation score targets reached;</li>
+<li>blocked by an explicit human specification decision;</li>
+<li>infrastructure or oracle failure makes further results unreliable;</li>
+<li>campaign canceled by the operator.</li>
+</ul>
+<p>A plateau is not proof. The report states the tested domain, remaining uncovered properties, remaining hypotheses, and the next experiment most likely to add information.</p>
+<h2>20. Implementation sequence and review gates</h2>
+<p>Each phase should end with human review, passing tests, and a commit before the next phase begins.</p>
+<h3>Phase 0 - Freeze contracts</h3>
+<ul>
+<li>Commit this specification, diagrams, and schemas.</li>
+<li>Create the first property catalog from Section 11.</li>
+<li>Record the C++ baseline and ten existing test executables.</li>
+<li>Add schema-validation tests and example validation.</li>
+<li>Record the provider-neutral model invocation, typed decision, cache provenance, and domain-adapter decisions without installing those optional providers.</li>
+</ul>
+<p><strong>Gate:</strong> The human agrees that property wording and evidence levels match the intended toy system.</p>
+<h3>Phase 1 - File ingestion and command-line execution</h3>
+<ul>
+<li>Implement <code>ScenarioFileReader</code>.</li>
+<li>Implement <code>ScenarioRunner</code> for virtual time.</li>
+<li>Generalize artifact writing for virtual runs.</li>
+<li>Add negative parser, timestamp-preservation, and write-once tests.</li>
+</ul>
+<p><strong>Gate:</strong> The example and generated boundary scenarios run with one command and produce complete immutable artifacts.</p>
+<h3>Phase 2 - Mechanical oracle engine</h3>
+<ul>
+<li>Implement initial ingress, state, trajectory, shutdown, and reporting predicates.</li>
+<li>Add explicit <code>insufficient_evidence</code> and <code>oracle_error</code> handling.</li>
+<li>Cross-check selected values with an independent Python reference.</li>
+</ul>
+<p><strong>Gate:</strong> Oracles detect hand-constructed violations and never mark missing evidence as pass.</p>
+<h3>Phase 3 - Deterministic Python campaign runner</h3>
+<ul>
+<li>Add family expansion, seed management, parallel workers, content hashes, reduction, and coverage aggregation.</li>
+<li>Run without LangGraph or any LLM first.</li>
+</ul>
+<p><strong>Gate:</strong> A fixed manifest reproduces identical virtual campaign results.</p>
+<h3>Phase 3A - Generality checkpoint</h3>
+<ul>
+<li>Separate the reusable campaign, artifact, finding, and reporting kernel from the Teleoperation Command Interpolator domain package.</li>
+<li>Add one small, materially different second system under test through schemas, an executable adapter, properties, and oracles.</li>
+<li>Record how much core code changed and which proposed abstractions failed.</li>
+<li>Revise the boundary before adding expensive model orchestration.</li>
+</ul>
+<p><strong>Gate:</strong> The second domain reuses the kernel without changing campaign semantics or requiring broad core redesign. If it does not, ATS remains an explicitly domain-specific prototype until the boundary is corrected.</p>
+<h3>Phase 4 - LangGraph orchestration</h3>
+<ul>
+<li>Implement durable nodes, SQLite checkpointing, retry policy, budgeting, interruption, and report-data assembly.</li>
+<li>Keep scenario families handwritten initially.</li>
+<li>Adopt LangGraph only if restart, interruption, replay, or durable-state requirements exceed the simpler deterministic runner.</li>
+</ul>
+<p><strong>Gate:</strong> A campaign can stop, restart, pause for human input, and resume without duplicated artifacts or changed seeds.</p>
+<h3>Phase 5 - Local model and typed decision evaluation</h3>
+<ul>
+<li>Implement typed family proposal and critic modules against Ollama.</li>
+<li>Apply schema and security validation.</li>
+<li>Compare model-designed families with random and handwritten baselines.</li>
+<li>Evaluate one provider-neutral typed decision use case against heuristics and structured generative output on held-out labeled examples.</li>
+</ul>
+<p><strong>Gate:</strong> Model use increases held-out seeded-defect discovery or coverage per unit cost without unacceptable false positives.</p>
+<h3>Phase 6 - DSPy optimization</h3>
+<ul>
+<li>Build the mechanism-separated training and evaluation corpus.</li>
+<li>Define composite metrics and hard safety failures.</li>
+<li>Optimize one module at a time and freeze promoted versions.</li>
+</ul>
+<p><strong>Gate:</strong> Promoted modules improve held-out metrics and retain reproducibility.</p>
+<h3>Phase 7 - Real-time, mutation, and formal extensions</h3>
+<ul>
+<li>Add selective repeated real-thread replay.</li>
+<li>Add disposable mutation worktrees.</li>
+<li>Add sanitizer builds and one bounded formal model.</li>
+</ul>
+<p><strong>Gate:</strong> Reports distinguish deterministic, statistical, mutation, and formal evidence correctly.</p>
+<div class="page-break"></div>
+
+<h3>Phase 8 - Reporting and optional integrations</h3>
+<ul>
+<li>Generate charts, LaTeX, HTML, and PDF.</li>
+<li>Add a review dashboard or mobile notification path if useful.</li>
+<li>Add ROS2 integration tests only after the core evidence pipeline is stable.</li>
+</ul>
+<p><strong>Gate:</strong> A third party can reproduce a finding from the report and artifact package without model access.</p>
+<h3>Phase 9 - Optional semantic-cache study</h3>
+<ul>
+<li>Pin exact revisions of ATS, both systems under test, the embedding model, and Jags Ramnarayan&#39;s GatedSemanticCache.</li>
+<li>Run identical workloads with no cache, exact cache, and gated semantic cache.</li>
+<li>Measure unsafe reuse, valid paraphrase recall, missed seeded defects, false findings, reproduction, latency, tokens, model calls, storage, and human-review burden.</li>
+<li>Keep cache stores isolated and preserve complete decision traces.</li>
+</ul>
+<p><strong>Gate:</strong> Semantic caching is promoted only if it reduces measured cost or latency without weakening defect recall, evidence integrity, reproducibility, or security scope.</p>
+<h2>21. Acceptance criteria for version 1.0</h2>
+<p>Version 1.0 of the testing system is acceptable when:</p>
+<ol>
+<li>all schemas and examples validate;</li>
+<li>the property catalog has reviewed wording, assumptions, and oracle ownership;</li>
+<li>virtual scenarios execute from files and produce immutable artifacts;</li>
+<li>at least twenty high-value properties have mechanical oracles;</li>
+<li>deterministic replay reproduces every virtual finding;</li>
+<li>real-time findings report repetition statistics;</li>
+<li>known seeded defects are detected above the agreed recall threshold;</li>
+<li>model-designed scenarios outperform or complement random and boundary baselines on held-out mechanisms;</li>
+<li>missing evidence and oracle errors cannot pass silently;</li>
+<li>source and model provenance is complete;</li>
+<li>a campaign can pause and resume through a human decision;</li>
+<li>the report contains generated charts, explicit limitations, and one-command reproductions;</li>
+<li>the human-review burden remains within its configured budget;</li>
+<li>no discovery node has permission to edit the canonical system-under-test branch;</li>
+<li>the entire testing platform has its own unit, integration, schema, security, and regression tests.</li>
+<li>the complete deterministic path runs with models, LangGraph, DSPy, typed decision providers, semantic caching, and development-agent systems disabled;</li>
+<li>a second, materially different system under test uses the common kernel through a reviewed domain adapter;</li>
+<li>every enabled intelligent or caching component has demonstrated improvement against a recorded simpler baseline.</li>
+</ol>
+<h2>22. Risks and open design questions</h2>
+<table>
+<thead>
+<tr>
+<th>Question or risk</th>
+<th>Why it matters</th>
+<th>Planned resolution</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Oracle duplicates implementation logic</td>
+<td>Both may share the same defect</td>
+<td>Prefer independent formulations, metamorphic relations, high precision, and mutation tests</td>
+</tr>
+<tr>
+<td>Model generates plausible but repetitive families</td>
+<td>Token use rises without information</td>
+<td>Novelty and coverage gating, deterministic family fingerprints</td>
+</tr>
+<tr>
+<td>Test system overfits seeded defects</td>
+<td>Reported performance will not generalize</td>
+<td>Hold out mechanisms, not just scenario rows; add new blind seeds periodically</td>
+</tr>
+<tr>
+<td>Real-time evidence is platform-sensitive</td>
+<td>Reproduction may vary by scheduler</td>
+<td>Record environment and repetitions; separate timing observation from hard guarantee</td>
+</tr>
+<tr>
+<td>Property wording is incomplete</td>
+<td>Correct behavior may be mislabeled</td>
+<td>Route ambiguity to human; version catalog rather than silently reinterpret</td>
+</tr>
+<tr>
+<td>Artifact volume becomes excessive</td>
+<td>Storage and review become bottlenecks</td>
+<td>Size budgets, summarized datasets, retention rules, preserve all confirmed evidence</td>
+</tr>
+<tr>
+<td>Local model quality is insufficient</td>
+<td>Creative probes may stagnate</td>
+<td>Measure against baselines and escalate only high-value tasks</td>
+</tr>
+<tr>
+<td>Subscription or free provider access changes</td>
+<td>Continuous operation could stop</td>
+<td>Provider adapters, local-first baseline, explicit budgets</td>
+</tr>
+<tr>
+<td>LLM or retrieved source attempts prompt injection</td>
+<td>Could broaden permissions or corrupt evidence</td>
+<td>Typed tools, read-only source, untrusted-content rule, worker sandbox</td>
+</tr>
+<tr>
+<td>Fix proposals contaminate discovery</td>
+<td>Campaign comparison becomes invalid</td>
+<td>Pin commit; separate discovery, regression, repair, and re-evaluation phases</td>
+</tr>
+<tr>
+<td>Physical state is absent</td>
+<td>Target-space safety is not plant safety</td>
+<td>Maintain non-certification boundary; later add plant model or hardware-in-loop project</td>
+</tr>
+<tr>
+<td>Optional technologies become an experimental mashup</td>
+<td>Complexity and integration work obscure the assurance objective</td>
+<td>Keep a deterministic kernel, provider interfaces, phase gates, and removal tests for every optional component</td>
+</tr>
+<tr>
+<td>Decision-model probabilities are miscalibrated</td>
+<td>Confident misclassification may suppress escalation</td>
+<td>Held-out calibration, abstention, false-negative budgets, versioned providers, deterministic fallback</td>
+</tr>
+<tr>
+<td>Semantic cache reuses a near-duplicate with a load-bearing difference</td>
+<td>A fast wrong answer can hide a failure</td>
+<td>Default to no cache, namespace by complete evidence identity, structured veto gates, separate cache study</td>
+</tr>
+<tr>
+<td>Parallel coding agents overwhelm human review</td>
+<td>Throughput rises while coherence and trust fall</td>
+<td>Small non-overlapping tasks, reference implementation, isolated branches, CI, central integration queue</td>
+</tr>
+</tbody></table>
+<p>Open decisions for implementation review include the initial JSON library for C++, exact CLI exit-code taxonomy, coverage instrumentation, mutation framework, second reference system, typed-decision schema, local model and calibration benchmark, cache invocation namespace, SQLite schema, OpenHands pilot task, chart style, and whether LaTeX or browser printing is the primary PDF path.</p>
+<h2>23. References and maintained artifacts</h2>
+<h3>23.1 System-under-test sources</h3>
+<ul>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/docs/design/TeleoperationCommandInterpolatorDesign.md">Teleoperation Command Interpolator v1.0.0 design record</a>, authoritative system-under-test design record.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/VirtualTimeHarness.hpp"><code>VirtualTimeHarness.hpp</code></a>, deterministic event-loop interface.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/RealTimeHarness.hpp"><code>RealTimeHarness.hpp</code></a>, process-local three-thread interface.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/TelemetrySamples.hpp"><code>TelemetrySamples.hpp</code></a>, input and control evidence records.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/RunReportWriter.hpp"><code>RunReportWriter.hpp</code></a>, current immutable real-time report contract.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/InterpolatorConfiguration.hpp"><code>InterpolatorConfiguration.hpp</code></a>, toy timing policy.</li>
+<li><a href="https://github.com/mstracha/teleoperation-command-interpolator/blob/v1.0.0/include/teleoperation/JointLimits.hpp"><code>JointLimits.hpp</code></a>, fictional six-joint limits.</li>
+</ul>
+<h3>23.2 External primary documentation</h3>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/persistence">LangGraph persistence</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph interrupts</a></li>
+<li><a href="https://github.com/stanfordnlp/dspy/blob/main/docs/docs/learn/programming/modules.md">DSPy modules</a></li>
+<li><a href="https://github.com/jev-ai/jev-api">Jev typed decision API</a></li>
+<li><a href="https://github.com/NandhaKishorM/laya">Laya local decision model</a></li>
+<li><a href="https://github.com/mariadb-JagsR/gated-semantic-cache">GatedSemanticCache</a></li>
+<li><a href="https://github.com/OpenHands/OpenHands">OpenHands Agent Canvas</a></li>
+<li><a href="https://github.com/OpenHands/software-agent-sdk">OpenHands Software Agent SDK</a></li>
+<li><a href="https://docs.nvidia.com/dgx/dgx-spark/system-overview.html">NVIDIA DGX Spark system overview</a></li>
+<li><a href="https://docs.ros.org/en/rolling/Concepts/Intermediate/About-Executors.html">ROS2 executors</a></li>
+<li><a href="https://docs.ros.org/en/rolling/How-To-Guides/Using-callback-groups.html">ROS2 callback groups</a></li>
+<li><a href="https://learn.chatgpt.com/docs/auth">Codex authentication</a></li>
+<li><a href="https://learn.chatgpt.com/docs/codex-sdk">Codex SDK</a></li>
+<li><a href="https://docs.openclaw.ai/start/getting-started">OpenClaw getting started</a></li>
+</ul>
+<h3>23.3 Maintenance rule</h3>
+<p>Material changes to a property, schema, oracle, graph transition, report metric, model program, or safety boundary require a version change and an explanation of how historical campaigns should be interpreted. Generated HTML, PDF, and SVG files shall be rebuilt after canonical Markdown, Mermaid, schema, or example changes.</p>
+<p>The document and its machine-readable companions are inputs to the testing system. Their versions and hashes belong in every campaign manifest.</p>
+
+</body>
+</html>

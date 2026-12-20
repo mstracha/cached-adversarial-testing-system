@@ -1,0 +1,155 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/teleoperation/adversarial-testing/scenario.schema.json",
+  "title": "Teleoperation Command Interpolator adversarial scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scenario_id",
+    "mode",
+    "seed",
+    "controller",
+    "commands"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "scenario_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$" },
+    "description": { "type": "string", "maxLength": 4096 },
+    "property_targets": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^PROP-[0-9]{3}$" },
+      "uniqueItems": true
+    },
+    "mode": { "enum": ["virtual_time", "real_time"] },
+    "seed": { "type": "integer", "minimum": 0 },
+    "controller": { "$ref": "#/$defs/controller" },
+    "interpolator_configuration": { "$ref": "#/$defs/interpolatorConfiguration" },
+    "joint_limits": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/jointLimit" }
+    },
+    "commands": {
+      "type": "array",
+      "maxItems": 1000000,
+      "items": { "$ref": "#/$defs/command" }
+    },
+    "expected": { "$ref": "#/$defs/expected" },
+    "generator_provenance": { "$ref": "#/$defs/provenance" }
+  },
+  "$defs": {
+    "scalar": {
+      "oneOf": [
+        { "type": "number" },
+        { "enum": ["NaN", "+Infinity", "-Infinity"] }
+      ]
+    },
+    "sixScalars": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "prefixItems": [
+        { "$ref": "#/$defs/scalar" },
+        { "$ref": "#/$defs/scalar" },
+        { "$ref": "#/$defs/scalar" },
+        { "$ref": "#/$defs/scalar" },
+        { "$ref": "#/$defs/scalar" },
+        { "$ref": "#/$defs/scalar" }
+      ],
+      "items": false
+    },
+    "controller": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_time_ns", "end_time_ns", "period_ns", "maximum_ticks"],
+      "properties": {
+        "start_time_ns": { "type": "integer" },
+        "end_time_ns": { "type": "integer" },
+        "period_ns": { "type": "integer" },
+        "maximum_ticks": { "type": "integer", "minimum": 1 },
+        "logger_poll_period_ns": { "type": "integer" },
+        "startup_delay_ns": { "type": "integer" },
+        "real_time_repetitions": { "type": "integer", "minimum": 1, "maximum": 100000 }
+      }
+    },
+    "interpolatorConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minimum_message_interval_ns",
+        "maximum_sender_interval_ns",
+        "hold_timeout_ns",
+        "fault_timeout_ns"
+      ],
+      "properties": {
+        "minimum_message_interval_ns": { "type": "integer" },
+        "maximum_sender_interval_ns": { "type": "integer" },
+        "hold_timeout_ns": { "type": "integer" },
+        "fault_timeout_ns": { "type": "integer" }
+      }
+    },
+    "jointLimit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "velocity", "acceleration", "jerk"],
+      "properties": {
+        "position": { "$ref": "#/$defs/minMax" },
+        "velocity": { "$ref": "#/$defs/minMax" },
+        "acceleration": { "$ref": "#/$defs/minMax" },
+        "jerk": { "$ref": "#/$defs/minMax" }
+      }
+    },
+    "minMax": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum", "maximum"],
+      "properties": {
+        "minimum": { "type": "number" },
+        "maximum": { "type": "number" }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence", "delivery_time_ns", "sender_time_ns", "joint_positions"],
+      "properties": {
+        "sequence": { "type": "integer", "minimum": 0 },
+        "delivery_time_ns": { "type": "integer" },
+        "sender_time_ns": { "type": "integer" },
+        "joint_positions": { "$ref": "#/$defs/sixScalars" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 128 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "run_outcome": { "type": "string" },
+        "final_state": { "enum": ["Buffering", "Running", "Holding", "Faulted"] },
+        "fault_reason": { "type": "string" },
+        "required_property_results": {
+          "type": "object",
+          "additionalProperties": { "enum": ["pass", "fail", "not_applicable"] }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator_id", "generator_version", "family_id"],
+      "properties": {
+        "generator_id": { "type": "string" },
+        "generator_version": { "type": "string" },
+        "family_id": { "type": "string" },
+        "parent_scenario_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "model_call_id": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+flowchart TB
+    Start(["Campaign requested"])
+    Load["Load manifest, evidence bundle and prior findings"]
+    Select["Select property and unexplored hypothesis"]
+    Design["LLM designs bounded scenario family"]
+    Validate["Schema and policy validation"]
+    Expand["Deterministically expand seeds and boundaries"]
+    Virtual["Parallel virtual-time execution"]
+    Oracle["Deterministic oracle evaluation"]
+    Novel{"Novel reproducible violation?"}
+    Reduce["Deterministic reduction and replay"]
+    Real["Real-thread repeated replay when timing-sensitive"]
+    Critic["Independent LLM critic reviews evidence"]
+    Escalate{"Human decision required?"}
+    Pause["Persist state and interrupt for review"]
+    Record["Record finding or expected behavior"]
+    Budget{"Budget or convergence stop?"}
+    Report["Build charts, assurance matrix and report"]
+    End(["Campaign complete"])
+
+    subgraph Discover["Discover"]
+      direction LR
+      Start --> Load --> Select --> Design --> Validate
+    end
+    subgraph Execute["Expand and execute"]
+      direction LR
+      Expand --> Virtual --> Oracle --> Novel
+    end
+    subgraph Investigate["Investigate evidence"]
+      direction LR
+      Reduce --> Real --> Critic --> Escalate
+    end
+    subgraph Decide["Record and continue"]
+      direction LR
+      Pause --> Record --> Budget
+      Report --> End
+    end
+
+    Validate -->|"invalid proposal"| Design
+    Validate -->|"valid"| Expand
+    Novel -->|"yes"| Reduce
+    Novel -->|"no"| Record
+    Escalate -->|"yes"| Pause
+    Escalate -->|"no"| Record
+    Budget -->|"continue"| Select
+    Budget -->|"stop"| Report

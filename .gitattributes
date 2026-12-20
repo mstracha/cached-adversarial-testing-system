@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+
+# Inherited operational task history is private release-control material, not
+# part of the Cached ATS public product export.
+docs/agent-work export-ignore

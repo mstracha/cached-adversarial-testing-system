@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "scenario_id": "minimum-interval-boundary-0001",
+  "description": "Probe accepted and rejected sender intervals around the 10 ms toy threshold while delivery jitter remains independent.",
+  "property_targets": ["PROP-001", "PROP-004", "PROP-009"],
+  "mode": "virtual_time",
+  "seed": 184467,
+  "controller": {
+    "start_time_ns": 1000000000,
+    "end_time_ns": 1200000000,
+    "period_ns": 2000000,
+    "maximum_ticks": 200
+  },
+  "interpolator_configuration": {
+    "minimum_message_interval_ns": 10000000,
+    "maximum_sender_interval_ns": 100000000,
+    "hold_timeout_ns": 150000000,
+    "fault_timeout_ns": 500000000
+  },
+  "commands": [
+    {
+      "sequence": 0,
+      "delivery_time_ns": 1001000000,
+      "sender_time_ns": 0,
+      "joint_positions": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "tags": ["baseline"]
+    },
+    {
+      "sequence": 1,
+      "delivery_time_ns": 1014000000,
+      "sender_time_ns": 9999999,
+      "joint_positions": [0.01, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "tags": ["one-nanosecond-below-threshold", "expected-rejection"]
+    },
+    {
+      "sequence": 2,
+      "delivery_time_ns": 1023000000,
+      "sender_time_ns": 10000000,
+      "joint_positions": [0.02, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "tags": ["exact-threshold"]
+    },
+    {
+      "sequence": 3,
+      "delivery_time_ns": 1039000000,
+      "sender_time_ns": 20000001,
+      "joint_positions": [0.03, 0.0, 0.0, 0.0, 0.0, 0.0],
+      "tags": ["one-nanosecond-above-threshold"]
+    }
+  ],
+  "generator_provenance": {
+    "generator_id": "boundary-family-expander",
+    "generator_version": "0.1.0",
+    "family_id": "minimum-message-interval-boundaries"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/adversarial-testing-system/model/model-invocation.schema.json",
+  "title": "Model Invocation Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "invocation_id", "provider_profile", "model_identity", "model_configuration_digest", "program_version", "input_digest", "output_schema", "seed", "security_scope", "requested_cache_policy", "input_tokens", "output_tokens", "latency_ms", "status", "output_digest", "error_code"],
+  "properties": {
+    "version": {"const": "1.0"},
+    "invocation_id": {"$ref": "#/$defs/identifier"},
+    "provider_profile": {"$ref": "#/$defs/identifier"},
+    "model_identity": {"$ref": "#/$defs/identifier"},
+    "model_configuration_digest": {"$ref": "#/$defs/digest"},
+    "program_version": {"type": "string", "minLength": 1, "maxLength": 128},
+    "input_digest": {"$ref": "#/$defs/digest"},
+    "output_schema": {"$ref": "#/$defs/identifier"},
+    "seed": {"type": ["integer", "null"], "minimum": 0, "maximum": 18446744073709551615},
+    "security_scope": {"enum": ["local-only", "public-sanitized", "prohibited-external"]},
+    "requested_cache_policy": {"enum": ["disabled", "exact"]},
+    "input_tokens": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "output_tokens": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "latency_ms": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615},
+    "status": {"enum": ["completed", "malformed_output", "provider_failure", "cancelled", "budget_exhausted"]},
+    "output_digest": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+    "error_code": {"anyOf": [{"$ref": "#/$defs/identifier"}, {"type": "null"}]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "completed"}}, "required": ["status"]},
+      "then": {"properties": {"output_digest": {"$ref": "#/$defs/digest"}, "error_code": {"type": "null"}}},
+      "else": {"properties": {"output_digest": {"type": "null"}, "error_code": {"$ref": "#/$defs/identifier"}}}
+    }
+  ],
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}

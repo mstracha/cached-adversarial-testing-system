@@ -1,0 +1,16 @@
+{
+  "version": "1.0",
+  "proposal_id": "proposal-001",
+  "hypothesis": "Malformed timing input may violate the bounded delivery property.",
+  "property_refs": ["bounded-delivery"],
+  "candidate_case": {
+    "case_id": "case-001",
+    "profile_ref": "model-proposal",
+    "payload": [["message", "probe"]],
+    "seed": 7,
+    "provenance": "fake-provider"
+  },
+  "assumptions_challenged": ["messages arrive in order"],
+  "expected_information_gain": 0.5,
+  "provenance": "fake-provider"
+}

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://musicshaper.dev/teleoperation/adversarial-testing/campaign-manifest.schema.json",
+  "title": "Adversarial-testing campaign manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "campaign_id",
+    "system_under_test_commit",
+    "property_catalog_version",
+    "budgets",
+    "models",
+    "seed_sets"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "campaign_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]{1,128}$" },
+    "system_under_test_commit": { "type": "string", "pattern": "^[a-fA-F0-9]{7,40}$" },
+    "design_record_version": { "type": "string" },
+    "property_catalog_version": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wall_time_seconds", "maximum_scenarios", "maximum_model_tokens", "maximum_human_minutes"],
+      "properties": {
+        "wall_time_seconds": { "type": "integer", "minimum": 1 },
+        "maximum_scenarios": { "type": "integer", "minimum": 1 },
+        "maximum_model_tokens": { "type": "integer", "minimum": 0 },
+        "maximum_human_minutes": { "type": "integer", "minimum": 0 },
+        "maximum_artifact_bytes": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "provider", "model", "configuration_hash"],
+        "properties": {
+          "role": { "type": "string" },
+          "provider": { "type": "string" },
+          "model": { "type": "string" },
+          "reasoning_effort": { "type": "string" },
+          "configuration_hash": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        }
+      }
+    },
+    "seed_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["family_id", "first_seed", "count"],
+        "properties": {
+          "family_id": { "type": "string" },
+          "first_seed": { "type": "integer", "minimum": 0 },
+          "count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "stop_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "novelty_plateau_batches": { "type": "integer", "minimum": 1 },
+        "minimum_seeded_defect_recall": { "type": "number", "minimum": 0, "maximum": 1 },
+        "minimum_mutation_score": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+flowchart TB
+    O["CampaignOrchestrator<br/>+ runCampaign(manifest)<br/>+ resumeCampaign(id)<br/>+ requestHumanReview(packet)"]
+
+    subgraph Context["Context and generation"]
+      direction LR
+      E["EvidenceBundleLoader<br/>+ load(commit, version)<br/>+ verifyHashes(bundle)"]
+      P["PropertyCatalog<br/>+ selectTargets(coverage, budget)<br/>+ evaluate(propertyId, run)"]
+      D["ScenarioDesigner<br/>+ proposeFamilies(context)<br/>+ reviseFamily(feedback)"]
+      X["ScenarioExpander<br/>+ expand(family, seeds, budget)"]
+    end
+
+    subgraph Execution["Execution and evidence"]
+      direction LR
+      S["ScenarioRunner<br/>+ runVirtual(scenario)<br/>+ runRealTime(scenario, repetitions)"]
+      Q["OracleEngine<br/>+ evaluate(run, catalog)<br/>+ crossCheck(reference, run)"]
+      F["FindingRepository<br/>+ record(candidate)<br/>+ findEquivalent(fingerprint)"]
+      C["CounterexampleReducer<br/>+ minimize(finding, budget)<br/>+ verifyReproduction(scenario)"]
+    end
+
+    subgraph Review["Reasoning, review, and reporting"]
+      direction LR
+      M["ModelRouter<br/>+ select(task, budget, sensitivity)<br/>+ recordUsage(call)"]
+      H["HumanReviewBroker<br/>+ prioritize(findings)<br/>+ interrupt(packet)"]
+      R["ReportBuilder<br/>+ buildDataset(campaign)<br/>+ renderCharts(dataset)<br/>+ renderReport(dataset, narrative)"]
+    end
+
+    O --> E
+    O --> P
+    O --> D
+    O --> X
+    O --> S
+    O --> Q
+    O --> F
+    O --> C
+    O --> H
+    O --> R
+    D --> M
+    H --> M
+    R --> M
+
+    classDef core fill:#dfeef8,stroke:#345b78,color:#173f5b,stroke-width:2px
+    classDef component fill:#f2efff,stroke:#6d58c9,color:#26203f
+    classDef human fill:#e7f3ec,stroke:#2f6f56,color:#1f4d3b
+    class O core
+    class E,P,D,X,S,Q,F,C,M,R component
+    class H human
