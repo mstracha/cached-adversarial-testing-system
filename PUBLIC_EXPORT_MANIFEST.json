@@ -247,7 +247,7 @@
     {
       "bytes": 799111,
       "path": "docs/design/exports/IntelligentAdversarialTestingDesign.pdf",
-      "sha256": "298a22c6ef9807e5ad9b0370f22e18cdbe85817d5564a9cc1c444ae71222db6e"
+      "sha256": "7da3e65152fbbbaef540b85f4e560d0d71a74d43f2618e698cb942a1d75eae10"
     },
     {
       "bytes": 68268,
@@ -270,9 +270,9 @@
       "sha256": "6699c2a8de7cb297300b1f88f4ed114f441d13175488093a3e1cf93644f5b5da"
     },
     {
-      "bytes": 2172,
+      "bytes": 4130,
       "path": "docs/design/tools/export-pdf.mjs",
-      "sha256": "08185b226fdcf27134874c54ff67514942f5e6c27405f4dbe1ec00edc00c7b3d"
+      "sha256": "4a377ab98991e502c15d60829f206d832eb7e9668752ab303560077383e525b4"
     },
     {
       "bytes": 128,
@@ -1270,9 +1270,9 @@
       "sha256": "17235f59351e8bc7b7e087d01eeb1ef9970fa9e6b391af1f8237ea18f15c5da6"
     },
     {
-      "bytes": 44477,
+      "bytes": 44518,
       "path": "tests/schema/test_validation.py",
-      "sha256": "f97501f6aabf60c983473da154e096c2680e759ee6675cdd01639b46ab251096"
+      "sha256": "01b3306cd5ddb11ce352b7a60be3193317aea7cddabd364650d920c6272604e9"
     },
     {
       "bytes": 32,
@@ -1357,6 +1357,6 @@
   ],
   "markdown_links_checked": 60,
   "schema": "cached-ats-public-export-v1",
-  "source_commit": "34e567176324c776974c342bac0e3967135f322c",
-  "source_tree": "f1a2684ca47c5fa3fb299ae4640cd8bf9b5b3d1b"
+  "source_commit": "42c74f1f2cf95119cab7cba92bdce2994b1d7c7d",
+  "source_tree": "1ac24bd9ba4153ee587ddb20135fc97591278646"
 }

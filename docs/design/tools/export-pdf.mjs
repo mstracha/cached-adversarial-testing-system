@@ -6,6 +6,31 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const htmlPath = path.join(root, "exports", "IntelligentAdversarialTestingDesign.html");
 const pdfPath = path.join(root, "exports", "IntelligentAdversarialTestingDesign.pdf");
 
+function sanitizeExistingPdf() {
+  let removedLocalActions = 0;
+  const localAction = /\/A\s*<<\/Type \/Action\s*\/S \/URI\s*\/URI \(file:\/\/\/[^)]*\)>>/g;
+  let pdfText = fs.readFileSync(pdfPath).toString("latin1")
+    .replace(localAction, (action) => {
+      removedLocalActions += 1;
+      return action.replace(/[^\r\n]/g, " ");
+    });
+
+  if (removedLocalActions === 0) {
+    throw new Error("Existing PDF contains no local file actions to sanitize.");
+  }
+  if (pdfText.includes("file:///") || /[A-Za-z]:[\\/]+Users[\\/]+/i.test(pdfText)) {
+    throw new Error("Sanitized PDF still contains a local filesystem link.");
+  }
+  fs.writeFileSync(pdfPath, Buffer.from(pdfText, "latin1"));
+  console.log(`Removed ${removedLocalActions} local file actions from the existing PDF.`);
+}
+
+if (process.argv.includes("--sanitize-existing")) {
+  sanitizeExistingPdf();
+  console.log(pdfPath);
+  process.exit(0);
+}
+
 let puppeteer;
 
 if (process.env.PUPPETEER_MODULE_PATH) {
@@ -64,6 +89,14 @@ const browser = await puppeteer.launch(launchOptions);
 try {
   const page = await browser.newPage();
   await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "networkidle0" });
+  const removedLocalLinks = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("a[href]")]
+      .filter((link) => link.href.startsWith("file:"));
+    for (const link of links) {
+      link.removeAttribute("href");
+    }
+    return links.length;
+  });
   await page.pdf({
     path: pdfPath,
     format: "A4",
@@ -71,6 +104,25 @@ try {
     displayHeaderFooter: false,
     preferCSSPageSize: true
   });
+
+  const stableDocumentDate = "D:20260927085801+00'00'";
+  const stableNodeIds = new Map();
+  let pdfText = fs.readFileSync(pdfPath).toString("latin1")
+    .replace(/D:\d{14}\+00'00'/g, stableDocumentDate)
+    .replace(/node\d{8}/g, (nodeId) => {
+      if (!stableNodeIds.has(nodeId)) {
+        stableNodeIds.set(
+          nodeId,
+          `node${String(stableNodeIds.size + 1).padStart(8, "0")}`
+        );
+      }
+      return stableNodeIds.get(nodeId);
+    });
+  fs.writeFileSync(pdfPath, Buffer.from(pdfText, "latin1"));
+  if (pdfText.includes("file:///") || /[A-Za-z]:[\\/]+Users[\\/]+/i.test(pdfText)) {
+    throw new Error("Generated PDF contains a local filesystem link.");
+  }
+  console.log(`Removed ${removedLocalLinks} local file links from the print DOM.`);
 } finally {
   await browser.close();
 }

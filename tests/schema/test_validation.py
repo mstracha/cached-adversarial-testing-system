@@ -878,7 +878,7 @@ def test_diagnostics_are_deterministic_across_mapping_orders() -> None:
 
 def test_diagnostics_never_expose_untrusted_values_or_exception_text() -> None:
     secret = "SUPERSECRET-DO-NOT-LEAK"
-    host_path = r"C:\\Users\\codes\\.ssh\\id_rsa"
+    host_path = r"C:\\synthetic-profile\\test-operator\\.ssh\\id_rsa"
     base = VALID_RECORDS["campaign.schema.json"]
     result = validate_record(mutated(base, campaign_id=secret), "campaign.schema.json")
     encoded = json.dumps(result, sort_keys=True)
@@ -982,7 +982,7 @@ def test_structural_preflight_stops_mapping_iteration_at_member_budget() -> None
 
 
 def test_structural_preflight_contains_hostile_mapping_protocol_exceptions() -> None:
-    secret = r"C:\Users\mark\.ssh\id_rsa-SUPERSECRET"
+    secret = r"C:\synthetic-profile\test-operator\.ssh\id_rsa-SUPERSECRET"
 
     class IterationBomb(Mapping[str, Any]):
         def __getitem__(self, key: str) -> Any:
