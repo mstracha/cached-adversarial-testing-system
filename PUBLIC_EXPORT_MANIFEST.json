@@ -2,7 +2,7 @@
   "excluded_prefixes": [
     "docs/agent-work/"
   ],
-  "file_count": 270,
+  "file_count": 271,
   "files": [
     {
       "bytes": 257,
@@ -587,7 +587,7 @@
     {
       "bytes": 102,
       "path": "src/adversarial_testing/__init__.py",
-      "sha256": "bdcafb0254f160622d84af11eb17d19a2fef9c7f23ade568b42c0a8582818c50"
+      "sha256": "caa7807efb89678fb8ff172ffd125d257e5ce3bb6fcc13b97c29458a5c0d94c4"
     },
     {
       "bytes": 207,
@@ -1340,6 +1340,11 @@
       "sha256": "0b4c7e05e17fc33153a83a040d85be287532f7e8a052b35fe270ea189272ff89"
     },
     {
+      "bytes": 266,
+      "path": "tests/test_package_version.py",
+      "sha256": "f2b1dfa895a7b451d82fb765425bc1c31a4c163cc05387df1286e24cb6a2e839"
+    },
+    {
       "bytes": 6236,
       "path": "tools/create_public_export.py",
       "sha256": "67f73987fb3c923dca7d3c9fe2efb287100bbc2969239a4d978d5469998c133e"
@@ -1357,6 +1362,6 @@
   ],
   "markdown_links_checked": 60,
   "schema": "cached-ats-public-export-v1",
-  "source_commit": "42c74f1f2cf95119cab7cba92bdce2994b1d7c7d",
-  "source_tree": "1ac24bd9ba4153ee587ddb20135fc97591278646"
+  "source_commit": "1f5c34746a6a777bce3d27194e44caf95997481a",
+  "source_tree": "9a97ddb78650598f3cfa8be160ab40595367d5bb"
 }
